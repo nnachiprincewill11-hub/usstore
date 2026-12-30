@@ -1,117 +1,121 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>USA Store</title>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>USA Store - Shop America</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
-body{background:#fff;color:#111}
-header{background:#d90429;color:#fff;padding:15px 5%;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10}
-.logo{font-size:28px;font-weight:900}
-.logo span{color:#ffd60a}
-nav{display:flex;gap:20px}
-nav a{color:#fff;text-decoration:none;font-weight:bold}
-.menu{display:none;background:#fff;color:#d90429;border:0;padding:8px 12px;border-radius:8px;font-weight:bold;cursor:pointer}
-.hero{background:linear-gradient(135deg,#d90429,#8d0801);color:#fff;padding:50px 5%;text-align:center}
-.hero h1{font-size:44px;margin-bottom:10px}
-.hero p{max-width:650px;margin:auto;line-height:1.6}
-.btn{display:inline-block;margin-top:20px;background:#fff;color:#d90429;padding:13px 28px;border-radius:30px;text-decoration:none;font-weight:bold}
-.search{max-width:600px;margin:25px auto 0;display:flex}
-.search input{flex:1;padding:14px;border:0;border-radius:30px 0 0 30px;outline:none}
-.search button{background:#111;color:#fff;border:0;padding:0 22px;border-radius:0 30px 30px 0;cursor:pointer}
-.section{padding:35px 5%}
-.section h2{color:#d90429;margin-bottom:20px}
-.cats{display:flex;gap:12px;overflow-x:auto;padding-bottom:10px}
-.cats button{border:2px solid #d90429;background:#fff;color:#d90429;padding:10px 18px;border-radius:25px;font-weight:bold;white-space:nowrap;cursor:pointer}
-.cats button.active,.cats button:hover{background:#d90429;color:#fff}
-.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
-.card{border:1px solid #eee;border-radius:16px;overflow:hidden;box-shadow:0 4px 14px rgba(0,0,0,.08);background:#fff}
-.card img{width:100%;height:170px;object-fit:cover;background:#ffe5e9}
-.card div{padding:15px}
-.price{color:#d90429;font-size:20px;font-weight:900;margin:8px 0}
-.card button{width:100%;background:#d90429;color:#fff;border:0;padding:11px;border-radius:10px;font-weight:bold;cursor:pointer}
-.banner{background:#fff0f3;margin:0 5% 35px;padding:30px;border-radius:18px;text-align:center}
-footer{background:#111;color:#fff;text-align:center;padding:25px}
-@media(max-width:768px){
-  nav{display:none;position:absolute;top:64px;left:0;right:0;background:#b80324;flex-direction:column;padding:18px 5%}
-  nav.open{display:flex}
-  .menu{display:block}
-  .hero h1{font-size:32px}
-  .grid{grid-template-columns:repeat(2,1fr)}
+body{background:#fff;color:#071a3a} a{text-decoration:none;color:inherit}
+header{display:flex;align-items:center;gap:28px;padding:14px 4%;background:#fff;position:sticky;top:0;z-index:20;box-shadow:0 2px 10px #0001}
+.logo{font-size:30px;font-weight:900;line-height:.9;color:#d90429}.logo b{color:#071a3a}
+.logo small{display:block;font-size:8px;letter-spacing:1px;color:#071a3a}
+nav{display:flex;gap:22px;font-size:14px;font-weight:600} nav a:first-child{color:#d90429;border-bottom:2px solid #d90429}
+.search{margin-left:auto;background:#f3f3f3;border-radius:25px;padding:10px 15px;display:flex;gap:8px}
+.search input{border:0;background:none;outline:none;width:170px}
+.icon{font-size:20px;position:relative}.badge{position:absolute;top:-7px;right:-9px;background:#d90429;color:#fff;font-size:10px;border-radius:50%;padding:2px 5px}
+.sign{background:#d90429;color:#fff;padding:11px 22px;border-radius:25px;font-weight:bold}
+.menu{display:none;border:0;background:none;font-size:25px}
+.topbar{background:#c4001d;color:#fff;display:flex;justify-content:center;gap:45px;padding:11px;font-size:13px;font-weight:bold;text-align:center}
+.hero{display:grid;grid-template-columns:1.05fr 1fr;align-items:center;padding:35px 6% 20px;background:linear-gradient(100deg,#fff 45%,#ffe1e6);overflow:hidden;position:relative}
+.pill{background:#d90429;color:#fff;display:inline-block;padding:7px 14px;border-radius:20px;font-size:11px;font-weight:bold}
+.hero h1{font-size:54px;line-height:1.05;margin:18px 0}.hero h1 span{color:#d90429}
+.hero p{color:#444;line-height:1.6;max-width:480px}
+.btns{display:flex;gap:14px;margin:24px 0}.btn{background:#d90429;color:#fff;padding:14px 24px;border-radius:28px;font-weight:bold}
+.btn2{border:2px solid #d90429;color:#d90429;padding:12px 22px;border-radius:28px;font-weight:bold;background:#fff}
+.trust{display:flex;gap:28px;font-size:12px;font-weight:bold}
+.girl{position:relative;text-align:center}
+.girl img.main{width:100%;max-height:460px;object-fit:cover;border-radius:0 0 0 90px}
+.off{position:absolute;right:25px;bottom:35px;background:#d90429;color:#fff;width:125px;height:125px;border-radius:50%;display:grid;place-content:center;text-align:center;font-weight:900;font-size:28px;border:4px dashed #fff}
+.off small{font-size:10px}.rating{position:absolute;left:0;bottom:25px;background:#fff;padding:13px;border-radius:12px;box-shadow:0 8px 25px #0002;font-size:13px}
+.stars{color:#ff9f00}
+section{padding:28px 6%}.head{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.cats{display:grid;grid-template-columns:repeat(6,1fr);gap:16px}
+.cat{background:#fff5f6;border-radius:16px;padding:14px;text-align:center;font-size:13px;font-weight:bold}
+.cat img{width:82px;height:82px;border-radius:50%;object-fit:cover;margin-bottom:9px}
+.products{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.card{border:1px solid #eee;border-radius:16px;padding:14px;position:relative;background:#fff}
+.card img{width:100%;height:175px;object-fit:cover;border-radius:12px}
+.tag{position:absolute;top:22px;left:22px;background:#d90429;color:#fff;font-size:11px;font-weight:bold;padding:5px 9px;border-radius:15px}
+.heart{position:absolute;top:20px;right:22px;color:#d90429;font-size:20px}
+.card h3{font-size:15px;margin:12px 0 5px}.price{color:#d90429;font-size:19px;font-weight:900}
+.old{color:#888;text-decoration:line-through;font-size:13px}
+.plus{float:right;background:#d90429;color:#fff;border:0;width:32px;height:32px;border-radius:50%;font-size:20px;cursor:pointer}
+.banner{margin:10px 6% 0;background:linear-gradient(90deg,#b8001a,#e01e37);color:#fff;border-radius:18px 18px 0 0;padding:32px;display:flex;justify-content:space-between;align-items:center}
+.banner h2{font-size:32px}.banner img{width:280px;height:110px;object-fit:cover;border-radius:12px}
+.whitebtn{background:#fff;color:#111;display:inline-block;margin-top:16px;padding:11px 20px;border-radius:24px;font-weight:bold}
+footer{background:#071a3a;color:#fff;margin:0 6%;padding:22px 30px;display:flex;justify-content:space-between;gap:20px;font-size:13px;flex-wrap:wrap}
+.copy{text-align:center;background:#071a3a;color:#cbd5e1;margin:0 6% 20px;padding:14px;font-size:12px;border-top:1px solid #ffffff33}
+.bottom{display:none}
+@media(max-width:850px){
+ header{gap:14px;padding:12px 4%}.menu{display:block}nav,.search,.sign{display:none}
+ nav.open{display:flex;position:absolute;top:72px;left:0;right:0;background:#fff;flex-direction:column;padding:18px;box-shadow:0 10px 20px #0002}
+ .msearch{display:flex!important;margin:12px 4%;background:#f3f3f3;border-radius:25px;padding:5px}
+ .msearch input{flex:1;border:0;background:none;padding:10px;outline:none}
+ .msearch button{background:#d90429;color:#fff;border:0;width:42px;border-radius:50%}
+ .topbar{gap:0}.topbar span:not(:first-child){display:none}
+ .hero{grid-template-columns:1.1fr .9fr;padding:24px 5%}.hero h1{font-size:31px}.hero p{font-size:13px}
+ .trust,.btn2{display:none}.girl img.main{height:300px}.off{width:82px;height:82px;font-size:18px;right:2px;bottom:12px}.rating{display:none}
+ section{padding:22px 4%}.cats{display:flex;overflow-x:auto}.cat{min-width:82px;background:none;padding:0}
+ .products{grid-template-columns:1fr 1fr;gap:12px}.card img{height:125px}
+ .banner,footer,.copy{margin-left:0;margin-right:0;border-radius:0}.banner img{display:none}
+ body{padding-bottom:68px}.bottom{display:flex;position:fixed;bottom:0;left:0;right:0;background:#fff;box-shadow:0 -3px 15px #0002;justify-content:space-around;padding:10px;z-index:30;font-size:11px;text-align:center}
+ .bottom a:first-child{color:#d90429;font-weight:bold}
 }
-@media(max-width:430px){.grid{grid-template-columns:1fr 1fr;gap:10px}.card img{height:120px}}
-</style>
-</head>
-<body>
+.msearch{display:none}
+</style></head><body>
 
 <header>
-  <div class="logo">USA <span>STORE</span></div>
-  <button class="menu" onclick="document.querySelector('nav').classList.toggle('open')">☰ Menu</button>
-  <nav>
-    <a href="index.html">Home</a>
-    <a href="login.html">Login</a>
-    <a href="signup.html">Sign Up</a>
-    <a href="about.html">About Us</a>
-    <a href="testimonies.html">Testimonies</a>
-    <a href="customer-service.html">Customer Service</a>
-  </nav>
+<button class="menu" onclick="document.querySelector('nav').classList.toggle('open')">☰</button>
+<a class="logo" href="index.html">🇺🇸 USA <b>STORE</b><small>SHOP AMERICA • LIVE AMERICA</small></a>
+<nav><a href="index.html">Home</a><a href="shop.html">Shop</a><a href="#categories">Categories</a><a href="deals.html">Deals</a><a href="new-arrivals.html">New Arrivals</a><a href="about.html">About Us</a><a href="contact.html">Contact</a></nav>
+<div class="search"><input placeholder="Search for products, brands & more...">🔍</div>
+<a class="icon" href="wishlist.html">♡</a><a class="icon" href="cart.html">🛒<span class="badge">2</span></a>
+<a class="sign" href="login.html">Sign In</a>
 </header>
 
-<section class="hero">
-  <h1>Buy & Sell in the USA 🇺🇸</h1>
-  <p>Shop phones, fashion, electronics, shoes, bags and many more products from trusted sellers.</p>
-  <div class="search">
-    <input id="search" placeholder="Search products...">
-    <button onclick="searchProduct()">Search</button>
-  </div>
-  <a class="btn" href="signup.html">Join USA Store</a>
-</section>
+<div class="msearch"><input placeholder="Search products..."><button>🔍</button></div>
+<div class="topbar"><span>🚚 FREE SHIPPING ON ORDERS OVER $50</span><span>🚩 MADE IN USA</span><span>↩ EASY 30-DAY RETURNS</span></div>
 
-<section class="section">
-  <h2>Categories</h2>
-  <div class="cats">
-    <button class="active">All</button><button>Phones</button><button>Fashion</button>
-    <button>Electronics</button><button>Shoes</button><button>Bags</button><button>Watches</button>
-  </div>
-</section>
-
-<section class="section" style="padding-top:0">
-  <h2>🔥 Trending Products</h2>
-  <div class="grid" id="products"></div>
-</section>
-
-<div class="banner">
-  <h2 style="color:#d90429">Sell on USA Store</h2>
-  <p>Create your free account and start selling your products today.</p>
-  <a class="btn" style="background:#d90429;color:#fff" href="signup.html">Start Selling</a>
+<div class="hero">
+<div>
+<span class="pill">★ AMERICA'S FAVORITE ONLINE SHOP</span>
+<h1>Everything You Love.<br><span>All in One Store.</span></h1>
+<p>From fashion to tech, home essentials to American brands — shop quality products delivered to your door.</p>
+<div class="btns"><a class="btn" href="shop.html">Shop Now →</a><a class="btn2" href="deals.html">◎ Explore Deals</a></div>
+<div class="trust"><span>🚚 Fast & Free Shipping<br>Over $50</span><span>🛡️ Secure Shopping</span><span>🎧 24/7 Customer Support</span></div>
 </div>
+<div class="girl">
+<img class="main" src="https://images.unsplash.com/photo-1483985988355-763728e1935b?w=900" alt="Happy shopper with shopping bags">
+<div class="rating"><span class="stars">★★★★★</span><br><b>4.9/5</b> Customer Rating<br>Trusted by 2M+ Shoppers</div>
+<div class="off"><small>UP TO</small>50%<br>OFF<small>*Select Items*</small></div>
+</div></div>
 
-<footer>© 2026 USA Store. All rights reserved.</footer>
+<section id="categories"><div class="head"><h2>Shop by Category</h2><a href="categories.html">View All →</a></div>
+<div class="cats" id="cats"></div></section>
+
+<section><div class="head"><h2>Featured Products</h2><a href="shop.html">View All Products →</a></div>
+<div class="products" id="products"></div></section>
+
+<div class="banner"><div><h2>Big Savings. Bigger Choices.</h2><p>New deals added every week — only at USA Store.</p><a class="whitebtn" href="deals.html">Shop Deals Now →</a></div>
+<img src="https://images.unsplash.com/photo-1508435234994-67cfd7690508?w=700" alt="American flag"></div>
+
+<footer><span>🚚 Free & Fast Delivery</span><span>🛡️ Secure Payment</span><span>↩ Easy Returns</span><span>🎧 Dedicated Support</span><b>VISA &nbsp; Mastercard &nbsp; PayPal</b></footer>
+<div class="copy">© 2026 USA Store. All Rights Reserved. | Privacy Policy | Terms of Service | Sitemap</div>
+
+<div class="bottom"><a href="index.html">⌂<br>Home</a><a href="shop.html">▦<br>Shop</a><a href="cart.html">🛒<br>Cart</a><a href="wishlist.html">♡<br>Wishlist</a><a href="login.html">○<br>Account</a></div>
 
 <script>
-const products=[
- {name:"Wireless Headphones",price:29.99,img:"https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=600"},
- {name:"Stylish Sneakers",price:45.00,img:"https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600"},
- {name:"Smart Watch",price:59.00,img:"https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600"},
- {name:"Leather Bag",price:35.50,img:"https://images.unsplash.com/photo-1548036328-c9fa89d128fa?w=600"},
- {name:"Smartphone",price:199.99,img:"https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=600"},
- {name:"Sunglasses",price:19.99,img:"https://images.unsplash.com/photo-1572635196237-14b3f281503f?w=600"},
- {name:"Laptop",price:499.00,img:"https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=600"},
- {name:"Perfume",price:24.99,img:"https://images.unsplash.com/photo-1541643600914-78b084683601?w=600"}
-];
-function show(list){
- document.getElementById("products").innerHTML=list.map(p=>`
-  <div class="card"><img src="${p.img}"><div>
-  <h3>${p.name}</h3><p class="price">$${p.price}</p>
-  <button onclick="alert('${p.name} added to cart')">Add to Cart</button>
-  </div></div>`).join("");
-}
-function searchProduct(){
- const q=document.getElementById("search").value.toLowerCase();
- show(products.filter(p=>p.name.toLowerCase().includes(q)));
-}
-show(products);
-</script>
-</body>
-</html>
+const cats=[["Fashion","photo-1445205170230-053b83016050"],["Electronics","photo-1505740420928-5e560c06d30e"],["Home & Living","photo-1586023492125-27b2c045efd7"],["Beauty","photo-1596462502278-27bfdc403348"],["Sports & Outdoors","photo-1571019613454-1cb2f99b2d8b"],["Toys & Games","photo-1558060370-d644479cb6f7"]];
+catsEl=document.getElementById('cats');
+catsEl.innerHTML=cats.map(c=>`<a class="cat" href="shop.html"><img src="https://images.unsplash.com/${c[1]}?w=300"><br>${c[0]}</a>`).join('');
+
+const items=[
+["-30%","Men's Running Shoes","★★★★★ (214)","$59.99","$89.99","photo-1542291026-7eec264c27ff"],
+["BEST SELLER","Wireless Headphones","★★★★★ (1.2k)","$79.99","$129.99","photo-1505740420928-5e560c06d30e"],
+["","Smart Watch Series 9","★★★★★ (856)","$149.99","","photo-1523275335684-37898b6baf30"],
+["NEW","Classic American Hoodie","★★★★★ (328)","$39.99","$54.99","photo-1556821840-3a63f95609a7"]];
+document.getElementById('products').innerHTML=items.map(p=>`
+<div class="card">${p[0]?`<span class="tag">${p[0]}</span>`:''}<span class="heart">♡</span>
+<img src="https://images.unsplash.com/${p[5]}?w=600"><h3>${p[1]}</h3>
+<div class="stars">${p[2]}</div><span class="price">${p[3]}</span> <span class="old">${p[4]}</span>
+<button class="plus" onclick="alert('Added to cart')">+</button></div>`).join('');
+</script></body></html>
