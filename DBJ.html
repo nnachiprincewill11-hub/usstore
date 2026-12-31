@@ -1,8 +1,6 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>DBJ Chat - USA Store</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
@@ -11,8 +9,7 @@ header{background:#fff;padding:16px 5%;box-shadow:0 3px 15px #0001;display:flex;
 .logo{font-size:25px;font-weight:900;color:#e9042e;text-decoration:none}
 .back{color:#e9042e;font-weight:bold;text-decoration:none}
 .hero{background:linear-gradient(135deg,#8f0015,#e9042e,#ff4d6d);color:#fff;margin:20px 5% 0;padding:24px;border-radius:22px;text-align:center}
-.hero h1{font-size:30px}
-.hero p{margin-top:7px;line-height:1.5;font-weight:bold}
+.hero h1{font-size:30px}.hero p{margin-top:7px;line-height:1.5;font-weight:bold}
 .chat{flex:1;max-width:850px;width:92%;margin:18px auto;background:#fff;border:1px solid #ffe0e6;border-radius:22px;box-shadow:0 10px 30px #0001;display:flex;flex-direction:column;overflow:hidden}
 #messages{flex:1;padding:20px;overflow-y:auto;min-height:380px;max-height:60vh;background:#fffafb}
 .msg{max-width:78%;padding:12px 15px;border-radius:17px;margin:9px 0;line-height:1.5;word-wrap:break-word}
@@ -24,9 +21,7 @@ header{background:#fff;padding:16px 5%;box-shadow:0 3px 15px #0001;display:flex;
 .form textarea{flex:1;border:1px solid #ffd0da;border-radius:16px;padding:13px;resize:none;outline:none;font-size:15px}
 .form button{background:linear-gradient(135deg,#ff1744,#c4001d);color:#fff;border:0;padding:0 24px;border-radius:16px;font-weight:bold;cursor:pointer}
 #status{text-align:center;color:#777;font-size:13px;padding:8px}
-</style>
-</head>
-<body>
+</style></head><body>
 
 <header>
 <a class="logo" href="dashboard.html">🇺🇸 USA STORE</a>
@@ -41,7 +36,6 @@ header{background:#fff;padding:16px 5%;box-shadow:0 3px 15px #0001;display:flex;
 <div class="chat">
 <div id="messages"></div>
 <div id="status">Connecting...</div>
-
 <form class="form" id="chatForm">
 <textarea id="messageInput" rows="2" placeholder="Type your message to staff..." required></textarea>
 <button type="submit">Send</button>
@@ -51,7 +45,7 @@ header{background:#fff;padding:16px 5%;box-shadow:0 3px 15px #0001;display:flex;
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {getFirestore,doc,getDoc,collection,addDoc,query,orderBy,onSnapshot,serverTimestamp,setDoc}
+import {getFirestore,doc,getDoc,collection,addDoc,onSnapshot,serverTimestamp,setDoc}
 from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig={
@@ -69,21 +63,20 @@ const auth=getAuth(app);
 const db=getFirestore(app);
 const $=id=>document.getElementById(id);
 
-let currentUser=null;
-let username="User";
+let currentUser=null, username="User";
 let welcomeText="Welcome to our Customer to Staff Chat 👋 How can we help you today?";
 let allMessages=[];
 
 function showMessages(){
   $("messages").innerHTML="";
 
-  const welcomeDiv=document.createElement("div");
-  welcomeDiv.className="msg admin welcomeMsg";
-  welcomeDiv.innerHTML=`<div class="name">⭐ USA Store Staff</div><b></b>`;
-  welcomeDiv.querySelector("b").textContent=welcomeText;
-  $("messages").appendChild(welcomeDiv);
+  const w=document.createElement("div");
+  w.className="msg admin welcomeMsg";
+  w.innerHTML=`<div class="name">⭐ USA Store Staff</div><b></b>`;
+  w.querySelector("b").textContent=welcomeText;
+  $("messages").appendChild(w);
 
-  allMessages.forEach(m=>{
+  allMessages.sort((a,b)=>(a.time||0)-(b.time||0)).forEach(m=>{
     const div=document.createElement("div");
     div.className="msg "+(m.sender==="admin"?"admin":"user");
     div.innerHTML=`<div class="name">${m.sender==="admin"?"⭐ USA Store Staff":username}</div>`;
@@ -93,7 +86,6 @@ function showMessages(){
 
   $("messages").scrollTop=$("messages").scrollHeight;
 }
-
 showMessages();
 
 onSnapshot(doc(db,"settings","dbj"),snap=>{
@@ -102,63 +94,68 @@ onSnapshot(doc(db,"settings","dbj"),snap=>{
     $("welcome").textContent=welcomeText;
     showMessages();
   }
-});
+},()=>{});
 
 onAuthStateChanged(auth,async user=>{
-  if(!user){
-    location.href="login.html";
-    return;
-  }
-
+  if(!user){location.href="login.html";return;}
   currentUser=user;
 
-  const userSnap=await getDoc(doc(db,"users",user.uid));
-  if(userSnap.exists()){
-    username=userSnap.data().username||"User";
+  try{
+    const s=await getDoc(doc(db,"users",user.uid));
+    if(s.exists()) username=s.data().username||"User";
+  }catch(e){}
+
+  try{
+    await setDoc(doc(db,"chats",user.uid),{
+      uid:user.uid,
+      username:username,
+      updatedAt:serverTimestamp()
+    },{merge:true});
+    $("status").textContent="Connected. Staff will reply here. Do not send your password.";
+  }catch(e){
+    $("status").textContent="Error: "+e.message;
   }
 
-  await setDoc(doc(db,"chats",user.uid),{
-    uid:user.uid,
-    username:username,
-    updatedAt:serverTimestamp()
-  },{merge:true});
-
-  $("status").textContent="Staff will reply here. Please do not send your password to anybody.";
-
-  const q=query(
-    collection(db,"chats",user.uid,"messages"),
-    orderBy("createdAt","asc")
-  );
-
-  onSnapshot(q,snap=>{
+  onSnapshot(collection(db,"chats",user.uid,"messages"),snap=>{
     allMessages=[];
-    snap.forEach(d=>allMessages.push(d.data()));
+    snap.forEach(d=>{
+      const m=d.data();
+      allMessages.push({
+        ...m,
+        time:m.createdAt?.toMillis ? m.createdAt.toMillis() : Date.now()
+      });
+    });
     showMessages();
+  },e=>{
+    $("status").textContent="Chat error: "+e.message;
   });
 });
 
 $("chatForm").onsubmit=async e=>{
   e.preventDefault();
-
   const text=$("messageInput").value.trim();
-  if(!text || !currentUser) return;
-
+  if(!text||!currentUser)return;
   $("messageInput").value="";
 
-  await addDoc(collection(db,"chats",currentUser.uid,"messages"),{
-    text:text,
-    sender:"user",
-    username:username,
-    createdAt:serverTimestamp()
-  });
+  try{
+    await addDoc(collection(db,"chats",currentUser.uid,"messages"),{
+      text:text,
+      sender:"user",
+      username:username,
+      createdAt:serverTimestamp()
+    });
 
-  await setDoc(doc(db,"chats",currentUser.uid),{
-    username:username,
-    lastMessage:text,
-    updatedAt:serverTimestamp()
-  },{merge:true});
+    await setDoc(doc(db,"chats",currentUser.uid),{
+      username:username,
+      lastMessage:text,
+      updatedAt:serverTimestamp()
+    },{merge:true});
+
+    $("status").textContent="Message sent ✅";
+  }catch(err){
+    $("status").textContent="Message no save: "+err.message;
+    alert("Message no save: "+err.message);
+  }
 };
 </script>
-
-</body>
-</html>
+</body></html>
