@@ -13,7 +13,6 @@ main{padding:24px 5%;max-width:1200px;margin:auto}
 .loginBox{max-width:430px;margin:35px auto;background:#fff;border:1px solid #ffe0e6;border-radius:24px;padding:30px;box-shadow:0 15px 35px #0001;text-align:center}
 .loginBox h2{color:#e9042e;font-size:28px;margin-bottom:8px}
 .loginBox p{color:#666;margin-bottom:18px}
-.loginBox input{text-align:left}
 .loginBox button{width:100%;padding:14px;font-size:16px}
 #loginError{color:#e9042e;font-weight:bold;margin-top:12px;min-height:20px}
 .tabs{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px}
@@ -40,12 +39,11 @@ input,textarea,select{width:100%;padding:12px;border:1px solid #ffd0da;border-ra
 </header>
 
 <main>
-
 <div class="loginBox" id="loginBox">
 <h2>🔐 Admin Login</h2>
 <p>Login with your admin account</p>
 <form id="adminLoginForm">
-<input id="adminEmail" type="email" value="admin@gmail.com" placeholder="Admin email" required>
+<input id="adminEmail" type="email" value="admin@gmail.com" required>
 <input id="adminPassword" type="password" placeholder="Admin password" required>
 <button type="submit">Login as Admin</button>
 </form>
@@ -54,7 +52,6 @@ input,textarea,select{width:100%;padding:12px;border:1px solid #ffd0da;border-ra
 
 <div id="dashboard" class="hidden">
 <p id="status">Loading...</p>
-
 <div class="tabs">
 <button class="active" onclick="showTab('usersTab',this)">👥 Users</button>
 <button onclick="showTab('chatsTab',this)">💬 DBJ Chats</button>
@@ -63,16 +60,8 @@ input,textarea,select{width:100%;padding:12px;border:1px solid #ffd0da;border-ra
 <button onclick="showTab('ordersTab',this)">📦 Orders</button>
 </div>
 
-<section id="usersTab" class="active">
-<h2>Users & Balance</h2>
-<div id="usersList">Loading users...</div>
-</section>
-
-<section id="chatsTab">
-<h2>DBJ Customer Chats</h2>
-<div id="chatsList">Loading chats...</div>
-<div id="chatArea"></div>
-</section>
+<section id="usersTab" class="active"><h2>Users & Balance</h2><div id="usersList"></div></section>
+<section id="chatsTab"><h2>DBJ Customer Chats</h2><div id="chatsList"></div><div id="chatArea"></div></section>
 
 <section id="welcomeTab">
 <h2>Edit DBJ Welcome Message</h2>
@@ -86,21 +75,15 @@ input,textarea,select{width:100%;padding:12px;border:1px solid #ffd0da;border-ra
 <section id="productsTab">
 <h2>Add Product</h2>
 <input id="pName" placeholder="Product name">
-<input id="pPrice" type="number" step="0.01" placeholder="Price e.g. 79.99">
+<input id="pPrice" type="number" step="0.01" placeholder="Price">
 <input id="pImage" placeholder="Image URL">
-<select id="pCategory">
-<option>Fashion</option><option>Electronics</option><option>Home</option>
-<option>Beauty</option><option>Sports</option><option>Toys</option>
-</select>
+<select id="pCategory"><option>Fashion</option><option>Electronics</option><option>Home</option><option>Beauty</option><option>Sports</option><option>Toys</option></select>
 <textarea id="pDesc" placeholder="Product description"></textarea>
 <button id="addProduct">Add Product</button>
 <div id="productsList"></div>
 </section>
 
-<section id="ordersTab">
-<h2>Orders</h2>
-<div id="ordersList">Loading orders...</div>
-</section>
+<section id="ordersTab"><h2>Orders</h2><div id="ordersList"></div></section>
 </div>
 </main>
 
@@ -120,6 +103,7 @@ from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {getFirestore,doc,getDoc,collection,onSnapshot,updateDoc,setDoc,addDoc,deleteDoc,serverTimestamp}
 from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
+// ===== YOUR FIREBASE API DEY HERE =====
 const firebaseConfig={
   apiKey:"AIzaSyDWQ7Ffbf1_HbaC14phT-18Assz6MuURaw",
   authDomain:"usstore-287f9.firebaseapp.com",
@@ -129,22 +113,19 @@ const firebaseConfig={
   appId:"1:1062377938333:web:a07974d3bc38619df02374",
   measurementId:"G-H3JQ8SWBRF"
 };
+// =====================================
 
 const app=initializeApp(firebaseConfig);
 const auth=getAuth(app);
 const db=getFirestore(app);
 const $=id=>document.getElementById(id);
-let selectedChat=null, unsubChat=null, loaded=false;
+let unsubChat=null, loaded=false;
 
 $("adminLoginForm").onsubmit=async e=>{
   e.preventDefault();
   $("loginError").textContent="Logging in...";
   try{
-    await signInWithEmailAndPassword(
-      auth,
-      $("adminEmail").value.trim(),
-      $("adminPassword").value
-    );
+    await signInWithEmailAndPassword(auth,$("adminEmail").value.trim(),$("adminPassword").value);
     $("loginError").textContent="";
   }catch(err){
     $("loginError").textContent="Login failed: "+err.message;
@@ -160,28 +141,21 @@ onAuthStateChanged(auth,async user=>{
     loaded=false;
     return;
   }
-
   const adminSnap=await getDoc(doc(db,"admins",user.uid));
   if(!adminSnap.exists()){
     $("loginBox").classList.remove("hidden");
     $("dashboard").classList.add("hidden");
     $("logoutBtn").classList.remove("hidden");
-    $("loginError").textContent=
-      "⛔ This account no be admin yet. Add this UID for Firestore admins: "+user.uid;
+    $("loginError").textContent="⛔ Add this UID for Firestore admins: "+user.uid;
     $("adminName").textContent="Access denied: "+user.email;
     return;
   }
-
   $("loginBox").classList.add("hidden");
   $("dashboard").classList.remove("hidden");
   $("logoutBtn").classList.remove("hidden");
   $("status").textContent="✅ Welcome Admin";
   $("adminName").textContent=user.email;
-
-  if(!loaded){
-    loaded=true;
-    loadUsers(); loadChats(); loadSettings(); loadProducts(); loadOrders();
-  }
+  if(!loaded){loaded=true;loadUsers();loadChats();loadSettings();loadProducts();loadOrders();}
 });
 
 $("logoutBtn").onclick=async()=>{await signOut(auth);};
@@ -190,18 +164,15 @@ function loadUsers(){
   onSnapshot(collection(db,"users"),snap=>{
     $("usersList").innerHTML="";
     snap.forEach(d=>{
-      const u=d.data();
-      const div=document.createElement("div");
+      const u=d.data(),div=document.createElement("div");
       div.className="card";
-      div.innerHTML=`
-        <b>${u.username||"No username"}</b> (${u.accountType||"customer"})<br>
-        Phone: ${u.phone||""}<br>Country: ${u.country||""}<br>
-        <div class="grid">
-          <label>USD<input type="number" step="0.01" value="${u.balanceUSD||0}" id="usd-${d.id}"></label>
-          <label>EUR<input type="number" step="0.01" value="${u.balanceEUR||0}" id="eur-${d.id}"></label>
-          <label>GBP<input type="number" step="0.01" value="${u.balanceGBP||0}" id="gbp-${d.id}"></label>
-        </div>
-        <button>Save Balance</button>`;
+      div.innerHTML=`<b>${u.username||"No username"}</b> (${u.accountType||"customer"})<br>
+      Phone: ${u.phone||""}<br>Country: ${u.country||""}
+      <div class="grid">
+      <label>USD<input type="number" step="0.01" value="${u.balanceUSD||0}" id="usd-${d.id}"></label>
+      <label>EUR<input type="number" step="0.01" value="${u.balanceEUR||0}" id="eur-${d.id}"></label>
+      <label>GBP<input type="number" step="0.01" value="${u.balanceGBP||0}" id="gbp-${d.id}"></label>
+      </div><button>Save Balance</button>`;
       div.querySelector("button").onclick=async()=>{
         await updateDoc(doc(db,"users",d.id),{
           balanceUSD:Number($("usd-"+d.id).value||0),
@@ -220,8 +191,7 @@ function loadChats(){
   onSnapshot(collection(db,"chats"),snap=>{
     $("chatsList").innerHTML="";
     snap.forEach(d=>{
-      const c=d.data();
-      const div=document.createElement("div");
+      const c=d.data(),div=document.createElement("div");
       div.className="card";
       div.innerHTML=`<b>${c.username||"User"}</b><br>Last: ${c.lastMessage||"No message yet"}<br><br>`;
       const btn=document.createElement("button");
@@ -235,20 +205,15 @@ function loadChats(){
 }
 
 function openChat(uid,name){
-  selectedChat=uid;
   if(unsubChat)unsubChat();
-  $("chatArea").innerHTML=`
-    <h2>Chat with ${name}</h2>
-    <div class="chatBox" id="adminMessages"></div>
-    <textarea id="replyInput" rows="2" placeholder="Type reply to user..."></textarea>
-    <button id="sendReply">Send Reply</button>`;
+  $("chatArea").innerHTML=`<h2>Chat with ${name}</h2>
+  <div class="chatBox" id="adminMessages"></div>
+  <textarea id="replyInput" rows="2" placeholder="Type reply..."></textarea>
+  <button id="sendReply">Send Reply</button>`;
 
   unsubChat=onSnapshot(collection(db,"chats",uid,"messages"),snap=>{
     let msgs=[];
-    snap.forEach(d=>{
-      const m=d.data();
-      msgs.push({...m,time:m.createdAt?.toMillis?m.createdAt.toMillis():0});
-    });
+    snap.forEach(d=>{const m=d.data();msgs.push({...m,time:m.createdAt?.toMillis?m.createdAt.toMillis():0});});
     msgs.sort((a,b)=>a.time-b.time);
     $("adminMessages").innerHTML="";
     msgs.forEach(m=>{
@@ -265,11 +230,9 @@ function openChat(uid,name){
     if(!text)return;
     $("replyInput").value="";
     await addDoc(collection(db,"chats",uid,"messages"),{
-      text:text,sender:"admin",username:"Staff",createdAt:serverTimestamp()
+      text,sender:"admin",username:"Staff",createdAt:serverTimestamp()
     });
-    await setDoc(doc(db,"chats",uid),{
-      lastMessage:text,updatedAt:serverTimestamp()
-    },{merge:true});
+    await setDoc(doc(db,"chats",uid),{lastMessage:text,updatedAt:serverTimestamp()},{merge:true});
   };
 }
 
@@ -279,41 +242,30 @@ async function loadSettings(){
   const p=await getDoc(doc(db,"settings","popup"));
   if(p.exists())$("popupInput").value=p.data().message||"";
 }
-
 $("saveWelcome").onclick=async()=>{
-  await setDoc(doc(db,"settings","dbj"),{
-    welcomeMessage:$("welcomeInput").value.trim()
-  },{merge:true});
+  await setDoc(doc(db,"settings","dbj"),{welcomeMessage:$("welcomeInput").value.trim()},{merge:true});
   alert("DBJ welcome updated ✅");
 };
-
 $("savePopup").onclick=async()=>{
-  await setDoc(doc(db,"settings","popup"),{
-    message:$("popupInput").value.trim()
-  },{merge:true});
+  await setDoc(doc(db,"settings","popup"),{message:$("popupInput").value.trim()},{merge:true});
   alert("Popup updated ✅");
 };
 
 $("addProduct").onclick=async()=>{
   if(!$("pName").value.trim())return alert("Put product name");
   await addDoc(collection(db,"products"),{
-    name:$("pName").value.trim(),
-    price:Number($("pPrice").value||0),
-    image:$("pImage").value.trim(),
-    category:$("pCategory").value,
-    description:$("pDesc").value.trim(),
-    createdAt:serverTimestamp()
+    name:$("pName").value.trim(),price:Number($("pPrice").value||0),
+    image:$("pImage").value.trim(),category:$("pCategory").value,
+    description:$("pDesc").value.trim(),createdAt:serverTimestamp()
   });
   alert("Product added ✅");
-  $("pName").value=$("pPrice").value=$("pImage").value=$("pDesc").value="";
 };
 
 function loadProducts(){
   onSnapshot(collection(db,"products"),snap=>{
     $("productsList").innerHTML="<h2 style='margin-top:25px'>All Products</h2>";
     snap.forEach(d=>{
-      const p=d.data();
-      const div=document.createElement("div");
+      const p=d.data(),div=document.createElement("div");
       div.className="card";
       div.innerHTML=`<b>${p.name||""}</b> - $${Number(p.price||0).toFixed(2)}<br>${p.category||""}<br><br>`;
       const btn=document.createElement("button");
