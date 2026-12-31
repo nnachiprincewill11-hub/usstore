@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DBJ Chat - USA Store</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:linear-gradient(180deg,#fff,#fff5f7);color:#071a3a;min-height:100vh;display:flex;flex-direction:column}
+header{background:#fff;padding:16px 5%;box-shadow:0 3px 15px #0001;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:25px;font-weight:900;color:#e9042e;text-decoration:none}
+.back{color:#e9042e;font-weight:bold;text-decoration:none}
+.hero{background:linear-gradient(135deg,#8f0015,#e9042e,#ff4d6d);color:#fff;margin:20px 5% 0;padding:24px;border-radius:22px;text-align:center}
+.hero h1{font-size:30px}
+.hero p{margin-top:7px;line-height:1.5;font-weight:bold}
+.chat{flex:1;max-width:850px;width:92%;margin:18px auto;background:#fff;border:1px solid #ffe0e6;border-radius:22px;box-shadow:0 10px 30px #0001;display:flex;flex-direction:column;overflow:hidden}
+#messages{flex:1;padding:20px;overflow-y:auto;min-height:380px;max-height:60vh;background:#fffafb}
+.msg{max-width:78%;padding:12px 15px;border-radius:17px;margin:9px 0;line-height:1.5;word-wrap:break-word}
+.user{background:linear-gradient(135deg,#ff1744,#c4001d);color:#fff;margin-left:auto;border-bottom-right-radius:4px}
+.admin{background:#fff0f3;color:#071a3a;margin-right:auto;border-bottom-left-radius:4px}
+.welcomeMsg{background:linear-gradient(135deg,#fff0f3,#ffe0e6);border:1px solid #ffb3c1;font-size:16px}
+.name{font-size:11px;font-weight:bold;opacity:.75;margin-bottom:4px}
+.form{display:flex;gap:10px;padding:15px;border-top:1px solid #ffe0e6;background:#fff}
+.form textarea{flex:1;border:1px solid #ffd0da;border-radius:16px;padding:13px;resize:none;outline:none;font-size:15px}
+.form button{background:linear-gradient(135deg,#ff1744,#c4001d);color:#fff;border:0;padding:0 24px;border-radius:16px;font-weight:bold;cursor:pointer}
+#status{text-align:center;color:#777;font-size:13px;padding:8px}
+</style>
+</head>
+<body>
+
+<header>
+<a class="logo" href="dashboard.html">🇺🇸 USA STORE</a>
+<a class="back" href="dashboard.html">← Dashboard</a>
+</header>
+
+<div class="hero">
+<h1>💬 DBJ Chat</h1>
+<p id="welcome">Welcome to our Customer to Staff Chat 👋 How can we help you today?</p>
+</div>
+
+<div class="chat">
+<div id="messages"></div>
+<div id="status">Connecting...</div>
+
+<form class="form" id="chatForm">
+<textarea id="messageInput" rows="2" placeholder="Type your message to staff..." required></textarea>
+<button type="submit">Send</button>
+</form>
+</div>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,doc,getDoc,collection,addDoc,query,orderBy,onSnapshot,serverTimestamp,setDoc}
+from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig={
+  apiKey:"AIzaSyDWQ7Ffbf1_HbaC14phT-18Assz6MuURaw",
+  authDomain:"usstore-287f9.firebaseapp.com",
+  projectId:"usstore-287f9",
+  storageBucket:"usstore-287f9.firebasestorage.app",
+  messagingSenderId:"1062377938333",
+  appId:"1:1062377938333:web:a07974d3bc38619df02374",
+  measurementId:"G-H3JQ8SWBRF"
+};
+
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+const db=getFirestore(app);
+const $=id=>document.getElementById(id);
+
+let currentUser=null;
+let username="User";
+let welcomeText="Welcome to our Customer to Staff Chat 👋 How can we help you today?";
+let allMessages=[];
+
+function showMessages(){
+  $("messages").innerHTML="";
+
+  const welcomeDiv=document.createElement("div");
+  welcomeDiv.className="msg admin welcomeMsg";
+  welcomeDiv.innerHTML=`<div class="name">⭐ USA Store Staff</div><b></b>`;
+  welcomeDiv.querySelector("b").textContent=welcomeText;
+  $("messages").appendChild(welcomeDiv);
+
+  allMessages.forEach(m=>{
+    const div=document.createElement("div");
+    div.className="msg "+(m.sender==="admin"?"admin":"user");
+    div.innerHTML=`<div class="name">${m.sender==="admin"?"⭐ USA Store Staff":username}</div>`;
+    div.append(document.createTextNode(m.text||""));
+    $("messages").appendChild(div);
+  });
+
+  $("messages").scrollTop=$("messages").scrollHeight;
+}
+
+showMessages();
+
+onSnapshot(doc(db,"settings","dbj"),snap=>{
+  if(snap.exists() && snap.data().welcomeMessage){
+    welcomeText=snap.data().welcomeMessage;
+    $("welcome").textContent=welcomeText;
+    showMessages();
+  }
+});
+
+onAuthStateChanged(auth,async user=>{
+  if(!user){
+    location.href="login.html";
+    return;
+  }
+
+  currentUser=user;
+
+  const userSnap=await getDoc(doc(db,"users",user.uid));
+  if(userSnap.exists()){
+    username=userSnap.data().username||"User";
+  }
+
+  await setDoc(doc(db,"chats",user.uid),{
+    uid:user.uid,
+    username:username,
+    updatedAt:serverTimestamp()
+  },{merge:true});
+
+  $("status").textContent="Staff will reply here. Please do not send your password to anybody.";
+
+  const q=query(
+    collection(db,"chats",user.uid,"messages"),
+    orderBy("createdAt","asc")
+  );
+
+  onSnapshot(q,snap=>{
+    allMessages=[];
+    snap.forEach(d=>allMessages.push(d.data()));
+    showMessages();
+  });
+});
+
+$("chatForm").onsubmit=async e=>{
+  e.preventDefault();
+
+  const text=$("messageInput").value.trim();
+  if(!text || !currentUser) return;
+
+  $("messageInput").value="";
+
+  await addDoc(collection(db,"chats",currentUser.uid,"messages"),{
+    text:text,
+    sender:"user",
+    username:username,
+    createdAt:serverTimestamp()
+  });
+
+  await setDoc(doc(db,"chats",currentUser.uid),{
+    username:username,
+    lastMessage:text,
+    updatedAt:serverTimestamp()
+  },{merge:true});
+};
+</script>
+
+</body>
+</html>
