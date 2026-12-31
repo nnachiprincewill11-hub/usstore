@@ -10,6 +10,12 @@ header h1{font-size:28px}
 button{background:#e9042e;color:#fff;border:0;padding:11px 18px;border-radius:22px;font-weight:bold;cursor:pointer}
 .white{background:#fff;color:#e9042e}
 main{padding:24px 5%;max-width:1200px;margin:auto}
+.loginBox{max-width:430px;margin:35px auto;background:#fff;border:1px solid #ffe0e6;border-radius:24px;padding:30px;box-shadow:0 15px 35px #0001;text-align:center}
+.loginBox h2{color:#e9042e;font-size:28px;margin-bottom:8px}
+.loginBox p{color:#666;margin-bottom:18px}
+.loginBox input{text-align:left}
+.loginBox button{width:100%;padding:14px;font-size:16px}
+#loginError{color:#e9042e;font-weight:bold;margin-top:12px;min-height:20px}
 .tabs{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px}
 .tabs button{background:#fff;color:#071a3a;border:1px solid #ffd0da}
 .tabs button.active{background:#e9042e;color:#fff}
@@ -24,15 +30,29 @@ input,textarea,select{width:100%;padding:12px;border:1px solid #ffd0da;border-ra
 .user{background:#fff0f3;margin-right:auto}
 .admin{background:#e9042e;color:#fff;margin-left:auto}
 #status{font-weight:bold;margin-bottom:15px;color:#e9042e}
+.hidden{display:none!important}
 @media(max-width:700px){.grid{grid-template-columns:1fr}header h1{font-size:21px}}
 </style></head><body>
 
 <header>
-<div><h1>🇺🇸 USA Store Admin</h1><p id="adminName">Checking admin...</p></div>
-<button class="white" id="logoutBtn">Logout</button>
+<div><h1>🇺🇸 USA Store Admin</h1><p id="adminName">Admin Login</p></div>
+<button class="white hidden" id="logoutBtn">Logout</button>
 </header>
 
 <main>
+
+<div class="loginBox" id="loginBox">
+<h2>🔐 Admin Login</h2>
+<p>Login with your admin account</p>
+<form id="adminLoginForm">
+<input id="adminEmail" type="email" value="admin@gmail.com" placeholder="Admin email" required>
+<input id="adminPassword" type="password" placeholder="Admin password" required>
+<button type="submit">Login as Admin</button>
+</form>
+<p id="loginError"></p>
+</div>
+
+<div id="dashboard" class="hidden">
 <p id="status">Loading...</p>
 
 <div class="tabs">
@@ -56,11 +76,10 @@ input,textarea,select{width:100%;padding:12px;border:1px solid #ffd0da;border-ra
 
 <section id="welcomeTab">
 <h2>Edit DBJ Welcome Message</h2>
-<textarea id="welcomeInput" rows="4" placeholder="Welcome to our Customer to Staff Chat..."></textarea>
+<textarea id="welcomeInput" rows="4"></textarea>
 <button id="saveWelcome">Save Welcome Message</button>
-
 <h2 style="margin-top:30px">Edit Website Popup</h2>
-<textarea id="popupInput" rows="3" placeholder="Popup message for homepage"></textarea>
+<textarea id="popupInput" rows="3"></textarea>
 <button id="savePopup">Save Popup</button>
 </section>
 
@@ -82,6 +101,7 @@ input,textarea,select{width:100%;padding:12px;border:1px solid #ffd0da;border-ra
 <h2>Orders</h2>
 <div id="ordersList">Loading orders...</div>
 </section>
+</div>
 </main>
 
 <script>
@@ -95,7 +115,8 @@ function showTab(id,btn){
 
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import {getAuth,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getAuth,onAuthStateChanged,signOut,signInWithEmailAndPassword}
+from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {getFirestore,doc,getDoc,collection,onSnapshot,updateDoc,setDoc,addDoc,deleteDoc,serverTimestamp}
 from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
@@ -113,24 +134,57 @@ const app=initializeApp(firebaseConfig);
 const auth=getAuth(app);
 const db=getFirestore(app);
 const $=id=>document.getElementById(id);
-let selectedChat=null, unsubChat=null;
+let selectedChat=null, unsubChat=null, loaded=false;
+
+$("adminLoginForm").onsubmit=async e=>{
+  e.preventDefault();
+  $("loginError").textContent="Logging in...";
+  try{
+    await signInWithEmailAndPassword(
+      auth,
+      $("adminEmail").value.trim(),
+      $("adminPassword").value
+    );
+    $("loginError").textContent="";
+  }catch(err){
+    $("loginError").textContent="Login failed: "+err.message;
+  }
+};
 
 onAuthStateChanged(auth,async user=>{
-  if(!user){location.href="login.html";return;}
-
-  const adminSnap=await getDoc(doc(db,"admins",user.uid));
-  if(!adminSnap.exists()){
-    $("status").textContent="⛔ You are not admin. Create admins/"+user.uid+" for Firestore first.";
-    $("adminName").textContent="Access denied";
+  if(!user){
+    $("loginBox").classList.remove("hidden");
+    $("dashboard").classList.add("hidden");
+    $("logoutBtn").classList.add("hidden");
+    $("adminName").textContent="Admin Login";
+    loaded=false;
     return;
   }
 
+  const adminSnap=await getDoc(doc(db,"admins",user.uid));
+  if(!adminSnap.exists()){
+    $("loginBox").classList.remove("hidden");
+    $("dashboard").classList.add("hidden");
+    $("logoutBtn").classList.remove("hidden");
+    $("loginError").textContent=
+      "⛔ This account no be admin yet. Add this UID for Firestore admins: "+user.uid;
+    $("adminName").textContent="Access denied: "+user.email;
+    return;
+  }
+
+  $("loginBox").classList.add("hidden");
+  $("dashboard").classList.remove("hidden");
+  $("logoutBtn").classList.remove("hidden");
   $("status").textContent="✅ Welcome Admin";
-  $("adminName").textContent="Admin UID: "+user.uid;
-  loadUsers(); loadChats(); loadSettings(); loadProducts(); loadOrders();
+  $("adminName").textContent=user.email;
+
+  if(!loaded){
+    loaded=true;
+    loadUsers(); loadChats(); loadSettings(); loadProducts(); loadOrders();
+  }
 });
 
-$("logoutBtn").onclick=async()=>{await signOut(auth);location.href="login.html";};
+$("logoutBtn").onclick=async()=>{await signOut(auth);};
 
 function loadUsers(){
   onSnapshot(collection(db,"users"),snap=>{
@@ -154,7 +208,7 @@ function loadUsers(){
           balanceEUR:Number($("eur-"+d.id).value||0),
           balanceGBP:Number($("gbp-"+d.id).value||0)
         });
-        alert("Balance updated ✅ User go see am live for dashboard");
+        alert("Balance updated ✅");
       };
       $("usersList").appendChild(div);
     });
@@ -183,7 +237,6 @@ function loadChats(){
 function openChat(uid,name){
   selectedChat=uid;
   if(unsubChat)unsubChat();
-
   $("chatArea").innerHTML=`
     <h2>Chat with ${name}</h2>
     <div class="chatBox" id="adminMessages"></div>
@@ -276,10 +329,9 @@ function loadOrders(){
   onSnapshot(collection(db,"orders"),snap=>{
     $("ordersList").innerHTML="";
     snap.forEach(d=>{
-      const o=d.data();
       const div=document.createElement("div");
       div.className="card";
-      div.textContent=JSON.stringify(o,null,2);
+      div.textContent=JSON.stringify(d.data(),null,2);
       $("ordersList").appendChild(div);
     });
     if(snap.empty)$("ordersList").textContent="No orders yet.";
