@@ -83,7 +83,6 @@ from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {getFirestore,doc,getDoc,collection,onSnapshot,updateDoc,setDoc,addDoc,deleteDoc,serverTimestamp}
 from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-// YOUR API
 const firebaseConfig={
   apiKey:"AIzaSyDWQ7Ffbf1_HbaC14phT-18Assz6MuURaw",
   authDomain:"usstore-287f9.firebaseapp.com",
@@ -93,7 +92,6 @@ const firebaseConfig={
   appId:"1:1062377938333:web:a07974d3bc38619df02374",
   measurementId:"G-H3JQ8SWBRF"
 };
-
 const app=initializeApp(firebaseConfig);
 const auth=getAuth(app);
 const db=getFirestore(app);
@@ -102,15 +100,12 @@ let unsubChat=null;
 
 onAuthStateChanged(auth,async user=>{
   if(!user){location.href="admin.html";return;}
-
-  const adminSnap=await getDoc(doc(db,"admins",user.uid));
-  if(!adminSnap.exists()){
-    alert("You are not admin. UID: "+user.uid);
+  if(user.email!=="admin@gmail.com"){
+    alert("You are not admin");
     await signOut(auth);
     location.href="admin.html";
     return;
   }
-
   $("adminName").textContent=user.email;
   $("status").textContent="✅ Welcome Admin";
   loadUsers();loadChats();loadSettings();loadProducts();loadOrders();

@@ -6,32 +6,26 @@
 *{margin:0;padding:0;box-sizing:border-box;font-family:Arial}
 body{min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#8f0015,#e9042e,#ff4d6d);padding:20px}
 .box{background:#fff;width:100%;max-width:430px;padding:34px;border-radius:26px;text-align:center;box-shadow:0 25px 50px #0004}
-h1{color:#e9042e;margin-bottom:8px}
-p{color:#666;margin-bottom:20px}
-input{width:100%;padding:14px;border:1px solid #ffd0da;border-radius:13px;margin:7px 0;outline:none}
+h1{color:#e9042e;margin-bottom:8px}p{color:#666;margin-bottom:20px}
+input{width:100%;padding:14px;border:1px solid #ffd0da;border-radius:13px;margin:7px 0}
 button{width:100%;padding:14px;border:0;border-radius:25px;background:#e9042e;color:#fff;font-weight:bold;font-size:16px;cursor:pointer;margin-top:10px}
-#error{color:#e9042e;font-weight:bold;margin-top:15px;line-height:1.5;word-break:break-all}
+#error{color:#e9042e;font-weight:bold;margin-top:15px}
 </style></head><body>
-
 <div class="box">
 <h1>🔐 Admin Login</h1>
 <p>🇺🇸 USA Store Admin</p>
 <form id="loginForm">
-<input id="email" type="email" value="admin@gmail.com" required>
-<input id="password" type="password" placeholder="Admin password" required>
+<input value="admin@gmail.com" readonly>
+<input id="password" type="password" placeholder="Enter admin password" required>
 <button>Login</button>
 </form>
 <p id="error"></p>
 </div>
-
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,signInWithEmailAndPassword,signOut}
 from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {getFirestore,doc,getDoc}
-from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-// YOUR API
 const firebaseConfig={
   apiKey:"AIzaSyDWQ7Ffbf1_HbaC14phT-18Assz6MuURaw",
   authDomain:"usstore-287f9.firebaseapp.com",
@@ -41,39 +35,26 @@ const firebaseConfig={
   appId:"1:1062377938333:web:a07974d3bc38619df02374",
   measurementId:"G-H3JQ8SWBRF"
 };
-
 const app=initializeApp(firebaseConfig);
 const auth=getAuth(app);
-const db=getFirestore(app);
-const $=id=>document.getElementById(id);
 
-$("loginForm").onsubmit=async e=>{
+document.getElementById("loginForm").onsubmit=async e=>{
   e.preventDefault();
-  $("error").textContent="Checking admin...";
-
+  const error=document.getElementById("error");
+  error.textContent="Checking admin...";
   try{
     const result=await signInWithEmailAndPassword(
-      auth,
-      $("email").value.trim(),
-      $("password").value
+      auth,"admin@gmail.com",document.getElementById("password").value
     );
-
-    const user=result.user;
-    const adminSnap=await getDoc(doc(db,"admins",user.uid));
-
-    if(!adminSnap.exists()){
-      $("error").innerHTML=
-        "⛔ Login correct, but this account no be admin yet.<br><br>"+
-        "Go Firestore → admins → create document with this ID:<br><b>"+user.uid+"</b>";
+    if(result.user.email!=="admin@gmail.com"){
       await signOut(auth);
+      error.textContent="⛔ Not admin";
       return;
     }
-
-    $("error").textContent="✅ Welcome Admin, opening dashboard...";
+    error.textContent="✅ Welcome Admin...";
     location.href="admin-dashboard.html";
-
   }catch(err){
-    $("error").textContent="Login failed: "+err.message;
+    error.textContent="Login failed: "+err.message;
   }
 };
 </script>
