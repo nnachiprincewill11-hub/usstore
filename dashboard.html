@@ -6,7 +6,7 @@
 *{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
 body{background:linear-gradient(180deg,#fff,#fff5f7);color:#071a3a;display:flex;min-height:100vh}
 a{text-decoration:none;color:inherit}
-.sidebar{width:255px;background:#fff;border-right:1px solid #ffe0e6;padding:24px 18px;position:fixed;inset:0 auto 0 0;box-shadow:5px 0 25px rgba(217,4,41,.06)}
+.sidebar{width:255px;background:#fff;border-right:1px solid #ffe0e6;padding:24px 18px;position:fixed;inset:0 auto 0 0;box-shadow:5px 0 25px rgba(217,4,41,.06);overflow-y:auto}
 .logo{font-size:29px;font-weight:900;color:#e9042e;line-height:.9}.logo b{color:#071a3a}
 .logo small{display:block;font-size:8px;letter-spacing:1px;color:#071a3a;margin-top:4px}
 .userbox{background:#fff0f3;border-radius:16px;padding:15px;margin:24px 0}
@@ -19,7 +19,7 @@ a{text-decoration:none;color:inherit}
 .top h1{font-size:30px}.top h1 span{color:#e9042e}.top p{color:#666;margin-top:5px}
 .icons{font-size:22px;display:flex;gap:18px}
 .balance{margin-top:24px;background:linear-gradient(135deg,#8f0015,#e9042e,#ff4d6d);color:#fff;border-radius:24px;padding:28px;box-shadow:0 20px 40px rgba(217,4,41,.28)}
-.balance small{opacity:.9}.total{font-size:46px;font-weight:900;margin:8px 0 20px}
+.total{font-size:46px;font-weight:900;margin:8px 0 20px}
 .money{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
 .money div{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);padding:16px;border-radius:16px}
 .money b{font-size:23px;display:block;margin-top:5px}
@@ -37,7 +37,8 @@ a{text-decoration:none;color:inherit}
 @media(max-width:850px){
 .sidebar{left:-270px;transition:.3s;z-index:50}.sidebar.open{left:0}
 .main{margin-left:0;padding:18px 4% 90px}.menu{display:block}
-.top h1{font-size:23px}.total{font-size:36px}.money{grid-template-columns:1fr 1fr 1fr;gap:8px}.money div{padding:11px}.money b{font-size:16px}
+.top h1{font-size:23px}.total{font-size:36px}
+.money{grid-template-columns:1fr 1fr 1fr;gap:8px}.money div{padding:11px}.money b{font-size:16px}
 .actions{grid-template-columns:1fr 1fr;gap:10px}.action{padding:17px}.action p{font-size:13px}
 .products{grid-template-columns:1fr 1fr;gap:11px}.card img{height:115px}
 .bottom{display:flex;position:fixed;bottom:0;left:0;right:0;background:#fff;box-shadow:0 -3px 15px #0002;justify-content:space-around;padding:10px;z-index:40;font-size:11px;text-align:center}
@@ -48,21 +49,23 @@ a{text-decoration:none;color:inherit}
 <aside class="sidebar" id="sidebar">
 <a class="logo" href="index.html">🇺🇸 USA <b>STORE</b><small>SHOP AMERICA • LIVE AMERICA</small></a>
 <div class="userbox"><b id="sideName">Loading...</b><p id="sidePhone"></p><p id="sideType"></p></div>
+
 <a class="active" href="dashboard.html">🏠 Dashboard</a>
 <a href="shop.html">🛍️ Buy Products</a>
 <a href="sell.html">💰 Sell Products</a>
+<a href="DBJ.html">⭐ DBJ</a>
 <a href="orders.html">📦 My Orders</a>
 <a href="wallet.html">👛 Wallet</a>
 <a href="wishlist.html">♡ Wishlist</a>
 <a href="profile.html">👤 Profile</a>
-<a href="customer-service.html">🎧 Customer Service</a>
+<a href="contact.html">🎧 Customer Service</a>
 <a href="index.html">🌐 Back to Website</a>
 <button class="logout" id="logoutBtn">Logout</button>
 </aside>
 
 <main class="main">
 <div class="top">
-<button class="menu" onclick="sidebar.classList.toggle('open')">☰</button>
+<button class="menu" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
 <div><h1>Welcome back, <span id="username">...</span> 👋</h1>
 <p>Buy and sell with confidence on USA Store.</p></div>
 <div class="icons"><a href="wishlist.html">♡</a><a href="cart.html">🛒</a><a href="profile.html">👤</a></div>
@@ -90,7 +93,7 @@ a{text-decoration:none;color:inherit}
 <nav class="bottom">
 <a href="dashboard.html">⌂<br>Home</a>
 <a href="shop.html">🛍️<br>Buy</a>
-<a href="sell.html">＋<br>Sell</a>
+<a href="DBJ.html">⭐<br>DBJ</a>
 <a href="orders.html">📦<br>Orders</a>
 <a href="profile.html">○<br>Account</a>
 </nav>
@@ -101,42 +104,62 @@ const items=[
 ["Running Shoes","$59.99","photo-1542291026-7eec264c27ff"],
 ["Smart Watch","$149.99","photo-1523275335684-37898b6baf30"],
 ["Classic Hoodie","$39.99","photo-1556821840-3a63f95609a7"]];
-products.innerHTML=items.map(p=>`
+document.getElementById("products").innerHTML=items.map(p=>`
 <div class="card"><img src="https://images.unsplash.com/${p[2]}?w=600">
 <h3>${p[0]}</h3><span class="price">${p[1]}</span>
 <button onclick="location.href='shop.html'">+</button></div>`).join("");
 </script>
 
 <script type="module">
-import {auth,db} from "./firebase-config.js";
-import {onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {doc,getDoc} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,doc,onSnapshot} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-onAuthStateChanged(auth,async(user)=>{
+const firebaseConfig={
+  apiKey:"AIzaSyDWQ7Ffbf1_HbaC14phT-18Assz6MuURaw",
+  authDomain:"usstore-287f9.firebaseapp.com",
+  projectId:"usstore-287f9",
+  storageBucket:"usstore-287f9.firebasestorage.app",
+  messagingSenderId:"1062377938333",
+  appId:"1:1062377938333:web:a07974d3bc38619df02374",
+  measurementId:"G-H3JQ8SWBRF"
+};
+
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+const db=getFirestore(app);
+const $=id=>document.getElementById(id);
+
+onAuthStateChanged(auth,user=>{
   if(!user){location.href="login.html";return;}
 
-  const snap=await getDoc(doc(db,"users",user.uid));
-  const data=snap.exists()?snap.data():{};
+  // Live update: username and balance go change immediately
+  onSnapshot(doc(db,"users",user.uid),snap=>{
+    const data=snap.exists()?snap.data():{};
+    const name=data.username||"User";
 
-  const name=data.username||"User";
-  username.textContent=name;
-  sideName.textContent=name;
-  sidePhone.textContent=data.phone||"";
-  sideType.textContent=data.accountType==="staff"
-    ?"Staff Account • "+(data.staffStatus||"pending")
-    :"Customer Account";
+    $("username").textContent=name;
+    $("sideName").textContent=name;
+    $("sidePhone").textContent=data.phone||"";
+    $("sideType").textContent=data.accountType==="staff"
+      ?"Staff Account • "+(data.staffStatus||"pending")
+      :"Customer Account";
 
-  const usdBal=Number(data.balanceUSD||0);
-  const eurBal=Number(data.balanceEUR||0);
-  const gbpBal=Number(data.balanceGBP||0);
+    const usdBal=Number(data.balanceUSD||0);
+    const eurBal=Number(data.balanceEUR||0);
+    const gbpBal=Number(data.balanceGBP||0);
 
-  totalBalance.textContent="$"+usdBal.toFixed(2);
-  usd.textContent="$"+usdBal.toFixed(2);
-  eur.textContent="€"+eurBal.toFixed(2);
-  gbp.textContent="£"+gbpBal.toFixed(2);
+    $("totalBalance").textContent="$"+usdBal.toFixed(2);
+    $("usd").textContent="$"+usdBal.toFixed(2);
+    $("eur").textContent="€"+eurBal.toFixed(2);
+    $("gbp").textContent="£"+gbpBal.toFixed(2);
+  },error=>{
+    $("username").textContent="User";
+    console.error(error);
+  });
 });
 
-logoutBtn.onclick=async()=>{
+$("logoutBtn").onclick=async()=>{
   await signOut(auth);
   location.href="login.html";
 };
