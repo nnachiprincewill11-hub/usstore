@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sign Up - USA Store</title>
+<style>
+*{box-sizing:border-box;font-family:Arial}body{margin:0;background:linear-gradient(135deg,#fff,#ffe8ed);display:grid;place-items:center;min-height:100vh;padding:20px}
+.box{background:#fff;width:100%;max-width:440px;padding:30px;border-radius:24px;box-shadow:0 20px 45px rgba(217,4,41,.18)}
+h1{color:#e9042e;text-align:center;margin:0}h2{text-align:center}
+input,select{width:100%;padding:14px;margin:8px 0;border:1px solid #ffd6de;border-radius:12px}
+.phone{display:flex;gap:8px}.phone select{width:42%}.phone input{flex:1}
+.check{display:flex;gap:9px;font-size:14px;margin:14px 0}.check input{width:auto}
+button{width:100%;padding:15px;border:0;border-radius:28px;background:linear-gradient(135deg,#ff1744,#c4001d);color:#fff;font-weight:bold;font-size:16px;cursor:pointer}
+button:disabled{opacity:.5}p{text-align:center}a{color:#e9042e;font-weight:bold}
+</style></head><body>
+<div class="box">
+<h1>🇺🇸 USA STORE</h1><h2>Create Account</h2>
+
+<input id="username" placeholder="Username">
+<div class="phone"><select id="code"></select><input id="phone" type="tel" placeholder="Phone number"></div>
+<input id="password" type="password" placeholder="Password">
+<input id="confirmPassword" type="password" placeholder="Confirm password">
+<input id="referral" placeholder="Referral username (optional)">
+
+<label class="check"><input type="checkbox" id="agree">
+<span>I have read and agree to the <a href="terms.html">Terms and Conditions</a></span></label>
+
+<button id="btn" disabled>Sign Up ✨</button>
+<p>Already have an account? <a href="login.html">Login</a></p>
+<p id="msg"></p>
+</div>
+
+<script>
+const countries=[["🇺🇸 +1","+1"],["🇬🇧 +44","+44"],["🇨🇦 +1","+1"],["🇦🇺 +61","+61"],["🇩🇪 +49","+49"],["🇫🇷 +33","+33"],["🇮🇹 +39","+39"],["🇪🇸 +34","+34"],["🇳🇱 +31","+31"],["🇧🇪 +32","+32"],["🇨🇭 +41","+41"],["🇮🇪 +353","+353"],["🇦🇪 +971","+971"],["🇸🇦 +966","+966"],["🇶🇦 +974","+974"],["🇯🇵 +81","+81"],["🇰🇷 +82","+82"],["🇮🇳 +91","+91"],["🇧🇷 +55","+55"],["🇲🇽 +52","+52"],["🇿🇦 +27","+27"],["🇬🇭 +233","+233"],["🇰🇪 +254","+254"],["🇸🇬 +65","+65"]];
+code.innerHTML=countries.map(c=>`<option value="${c[1]}">${c[0]}</option>`).join("");
+agree.onchange=()=>btn.disabled=!agree.checked;
+function phoneEmail(){
+  const full=(code.value+phone.value).replace(/\D/g,"");
+  return {full,email:full+"@usastore.local"};
+}
+</script>
+
+<script type="module">
+import {auth,db} from "./firebase-config.js";
+import {createUserWithEmailAndPassword} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {doc,setDoc,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+btn.onclick=async()=>{
+ try{
+  if(!username.value.trim()) throw new Error("Enter your username");
+  if(password.value.length<6) throw new Error("Password must be at least 6 characters");
+  if(password.value!==confirmPassword.value) throw new Error("Passwords do not match");
+
+  const p=phoneEmail();
+  btn.textContent="Creating account...";
+  const cred=await createUserWithEmailAndPassword(auth,p.email,password.value);
+
+  await setDoc(doc(db,"users",cred.user.uid),{
+    username:username.value.trim(),
+    phone:"+"+p.full,
+    referralUsername:referral.value.trim(),
+    role:"customer",
+    createdAt:serverTimestamp()
+  });
+
+  location.href="dashboard.html";
+ }catch(e){
+  msg.textContent=e.code==="auth/email-already-in-use"?"This phone number already has an account. Please login.":e.message;
+  btn.textContent="Sign Up ✨";
+ }
+};
+</script></body></html>
