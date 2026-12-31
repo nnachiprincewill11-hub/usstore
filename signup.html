@@ -13,13 +13,27 @@ button{width:100%;padding:15px;border:0;border-radius:28px;background:linear-gra
 button:disabled{opacity:.5}p{text-align:center}a{color:#e9042e;font-weight:bold}
 #staffBox{display:none;background:#fff0f3;border:2px solid #e9042e;border-radius:14px;padding:14px;margin:10px 0}
 #staffBox p{font-weight:bold;line-height:1.55;color:#8f0015;text-align:left;margin:0 0 8px}
+#popup{position:fixed;inset:0;background:rgba(0,0,0,.65);display:none;place-items:center;z-index:100;padding:20px}
+.popbox{background:linear-gradient(180deg,#fff,#fff0f3);max-width:440px;width:100%;text-align:center;padding:38px 28px;border-radius:26px;position:relative;overflow:hidden;animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(.55) translateY(50px);opacity:0}to{transform:scale(1);opacity:1}}
+.popbox h2{color:#e9042e;font-size:32px;margin:12px 0}.popbox p{line-height:1.65;color:#444}
+.confetti{position:absolute;top:-10px;width:9px;height:15px;animation:fall 2.2s ease-in forwards}
+@keyframes fall{to{transform:translateY(450px) rotate(720deg);opacity:0}}
 </style></head><body>
+
+<div id="popup"><div class="popbox" id="popbox">
+<div id="popIcon" style="font-size:60px">🎉</div>
+<h2 id="popTitle">Congratulations!</h2>
+<p id="popMessage"></p>
+<button id="popButton">Login Now ✨</button>
+</div></div>
+
 <div class="box">
 <h1>🇺🇸 USA STORE</h1><h2>Create Account</h2>
 
 <select id="accountType">
-  <option value="customer">Sign up as Customer 🛍️</option>
-  <option value="staff">Sign up as Staff 💼</option>
+<option value="customer">Sign up as Customer 🛍️</option>
+<option value="staff">Sign up as Staff 💼</option>
 </select>
 
 <div id="staffBox">
@@ -38,57 +52,95 @@ button:disabled{opacity:.5}p{text-align:center}a{color:#e9042e;font-weight:bold}
 
 <button id="btn" disabled>Sign Up ✨</button>
 <p>Already have an account? <a href="login.html">Login</a></p>
-<p id="msg"></p>
 </div>
 
 <script>
 const countries=[["🇺🇸 +1","+1"],["🇬🇧 +44","+44"],["🇨🇦 +1","+1"],["🇦🇺 +61","+61"],["🇩🇪 +49","+49"],["🇫🇷 +33","+33"],["🇮🇹 +39","+39"],["🇪🇸 +34","+34"],["🇳🇱 +31","+31"],["🇧🇪 +32","+32"],["🇨🇭 +41","+41"],["🇮🇪 +353","+353"],["🇦🇪 +971","+971"],["🇸🇦 +966","+966"],["🇶🇦 +974","+974"],["🇯🇵 +81","+81"],["🇰🇷 +82","+82"],["🇮🇳 +91","+91"],["🇧🇷 +55","+55"],["🇲🇽 +52","+52"],["🇿🇦 +27","+27"],["🇬🇭 +233","+233"],["🇰🇪 +254","+254"],["🇸🇬 +65","+65"]];
 code.innerHTML=countries.map(c=>`<option value="${c[1]}">${c[0]}</option>`).join("");
 agree.onchange=()=>btn.disabled=!agree.checked;
-accountType.onchange=()=>{
-  staffBox.style.display=accountType.value==="staff"?"block":"none";
-};
-function phoneData(){
-  const full=(code.value+phone.value).replace(/\D/g,"");
-  return {full,loginEmail:full+"@usastore.local"};
+accountType.onchange=()=>staffBox.style.display=accountType.value==="staff"?"block":"none";
+
+function showPopup(title,message,buttonText,goTo){
+  popTitle.textContent=title;
+  popMessage.textContent=message;
+  popButton.textContent=buttonText;
+  popIcon.textContent=goTo?"🎉🥳✨":"⚠️";
+  popup.style.display="grid";
+
+  if(goTo){
+    const colors=["#e9042e","#ffd60a","#071a3a","#ff8fa3"];
+    for(let i=0;i<45;i++){
+      let c=document.createElement("i");
+      c.className="confetti";
+      c.style.left=Math.random()*100+"%";
+      c.style.background=colors[i%4];
+      c.style.animationDelay=Math.random()*.5+"s";
+      popbox.appendChild(c);
+    }
+  }
+  popButton.onclick=()=>{
+    if(goTo) location.href=goTo;
+    else popup.style.display="none";
+  };
 }
 </script>
 
 <script type="module">
 import {auth,db} from "./firebase-config.js";
-import {createUserWithEmailAndPassword} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {createUserWithEmailAndPassword,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {doc,setDoc,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 btn.onclick=async()=>{
  try{
-  if(!username.value.trim()) throw new Error("Enter your username");
+  if(!username.value.trim()) throw new Error("Please enter your username.");
+  if(!phone.value.trim()) throw new Error("Please enter your phone number.");
   if(accountType.value==="staff" && !email.value.includes("@"))
-    throw new Error("Staff must enter a correct email address");
-  if(password.value.length<6) throw new Error("Password must be at least 6 characters");
-  if(password.value!==confirmPassword.value) throw new Error("Passwords do not match");
+    throw new Error("Staff members must enter a correct email address.");
+  if(password.value.length<6)
+    throw new Error("Your password must be at least 6 characters.");
+  if(password.value!==confirmPassword.value)
+    throw new Error("Your passwords do not match. Please check them again.");
 
-  const p=phoneData();
-  btn.textContent="Creating account...";
+  const full=(code.value+phone.value).replace(/\D/g,"");
+  const loginEmail=full+"@usastore.local";
 
-  // Firebase Auth saves password securely. We do NOT save it in Firestore.
-  const cred=await createUserWithEmailAndPassword(auth,p.loginEmail,password.value);
+  btn.disabled=true;
+  btn.textContent="Creating your account...";
+
+  const cred=await createUserWithEmailAndPassword(auth,loginEmail,password.value);
 
   await setDoc(doc(db,"users",cred.user.uid),{
     username:username.value.trim(),
-    phone:"+"+p.full,
-    accountType:accountType.value, // customer or staff
+    phone:"+"+full,
+    accountType:accountType.value,
     email:accountType.value==="staff"?email.value.trim():"",
     staffStatus:accountType.value==="staff"?"pending":"",
     referralUsername:referral.value.trim(),
+    balanceUSD:0,balanceEUR:0,balanceGBP:0,
     role:"customer",
     createdAt:serverTimestamp()
   });
 
-  location.href="dashboard.html";
+  await signOut(auth);
+
+  showPopup(
+    "Congratulations! 🎉",
+    "You have successfully signed up on our platform. Your account has been created successfully. Kindly click the Login button below and log in with your phone number and password to access your dashboard.",
+    "Login Now ✨",
+    "login.html"
+  );
+
  }catch(e){
-  msg.textContent=e.code==="auth/email-already-in-use"
-    ?"This phone number already has an account. Please login."
-    :e.message;
+  let message=e.message;
+  if(e.code==="auth/email-already-in-use")
+    message="This phone number already has an account on our platform. Kindly proceed to the login page and log in to access your dashboard.";
+  if(e.code==="auth/operation-not-allowed")
+    message="Sign up is not enabled yet. Please enable Email/Password in Firebase Authentication.";
+  if(e.code==="permission-denied")
+    message="Firestore permission denied. Please check and publish your Firestore Rules.";
+
+  showPopup("Please Check This ⚠️",message,"Okay, I Understand",null);
+  btn.disabled=false;
   btn.textContent="Sign Up ✨";
  }
 };
