@@ -6,13 +6,12 @@
 *{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
 body{background:linear-gradient(180deg,#fff,#fff5f7);color:#071a3a;display:flex;min-height:100vh}
 a{text-decoration:none;color:inherit}
-.sidebar{width:255px;background:#fff;border-right:1px solid #ffe0e6;padding:24px 18px;position:fixed;inset:0 auto 0 0;box-shadow:5px 0 25px rgba(217,4,41,.06);overflow-y:auto}
-.logo{font-size:29px;font-weight:900;color:#e9042e;line-height:.9}.logo b{color:#071a3a}
-.logo small{display:block;font-size:8px;letter-spacing:1px;color:#071a3a;margin-top:4px}
+.sidebar{width:255px;background:#fff;border-right:1px solid #ffe0e6;padding:24px 18px;position:fixed;inset:0 auto 0 0;overflow-y:auto}
+.logo{font-size:29px;font-weight:900;color:#e9042e}.logo b{color:#071a3a}
+.logo small{display:block;font-size:8px;letter-spacing:1px;color:#071a3a}
 .userbox{background:#fff0f3;border-radius:16px;padding:15px;margin:24px 0}
 .userbox b{color:#e9042e;font-size:19px;font-weight:900}
-#sideType{font-weight:900;color:#071a3a;font-size:14px;margin-top:6px}
-.userbox p{font-size:13px;color:#555;margin-top:4px;word-break:break-all}
+#sideType{font-weight:900;margin-top:6px}.userbox p{font-size:13px;color:#555;margin-top:4px}
 .sidebar a{display:block;padding:13px 14px;border-radius:12px;font-weight:bold;margin:6px 0}
 .sidebar a.active,.sidebar a:hover{background:linear-gradient(135deg,#ff1744,#c4001d);color:#fff}
 .logout{width:100%;padding:13px;border:0;border-radius:12px;background:#071a3a;color:#fff;font-weight:bold;cursor:pointer;margin-top:14px}
@@ -21,18 +20,18 @@ a{text-decoration:none;color:inherit}
 .top h1{font-size:30px}.top h1 span{color:#e9042e;font-weight:900}.top p{color:#666;margin-top:5px}
 #accountBadge{display:inline-block;margin-top:8px;background:#071a3a;color:#fff;padding:7px 14px;border-radius:20px;font-weight:900;font-size:13px}
 .icons{font-size:22px;display:flex;gap:18px}
-.balance{margin-top:24px;background:linear-gradient(135deg,#8f0015,#e9042e,#ff4d6d);color:#fff;border-radius:24px;padding:28px;box-shadow:0 20px 40px rgba(217,4,41,.28)}
+.balance{margin-top:24px;background:linear-gradient(135deg,#8f0015,#e9042e,#ff4d6d);color:#fff;border-radius:24px;padding:28px}
 .total{font-size:46px;font-weight:900;margin:8px 0 20px}
 .money{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
 .money div{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);padding:16px;border-radius:16px}
 .money b{font-size:23px;display:block;margin-top:5px}
 .actions{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:20px}
-.action{background:#fff;border:1px solid #ffe0e6;border-radius:20px;padding:24px;box-shadow:0 10px 25px rgba(0,0,0,.06)}
+.action{background:#fff;border:1px solid #ffe0e6;border-radius:20px;padding:24px}
 .action h2{color:#e9042e;margin-bottom:8px}.action p{color:#555;line-height:1.5}
 .btn{display:inline-block;margin-top:12px;background:linear-gradient(135deg,#ff1744,#c4001d);color:#fff;padding:11px 20px;border-radius:25px;font-weight:bold;border:0;cursor:pointer}
 .head{display:flex;justify-content:space-between;margin:30px 0 16px}
 .products{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
-.card{background:#fff;border:1px solid #ffe0e6;border-radius:16px;padding:13px;box-shadow:0 10px 24px rgba(0,0,0,.06)}
+.card{background:#fff;border:1px solid #ffe0e6;border-radius:16px;padding:13px}
 .card img{width:100%;height:150px;object-fit:cover;border-radius:12px}
 .card h3{font-size:15px;margin:11px 0 5px}.price{color:#e9042e;font-weight:900;font-size:19px}
 .card button{float:right;background:#e9042e;color:#fff;border:0;width:32px;height:32px;border-radius:50%;font-size:20px;cursor:pointer}
@@ -43,34 +42,27 @@ a{text-decoration:none;color:inherit}
 .staffBox h3{color:#e9042e;margin-bottom:10px}
 .staffBox input,.staffBox textarea,.staffBox select{width:100%;padding:11px;border:1px solid #ffd0da;border-radius:11px;margin:5px 0 10px;background:#fff}
 .mini{border-top:1px solid #ffe0e6;padding:12px 0;font-size:14px;word-break:break-word}
+.mini img{width:90px;height:70px;object-fit:cover;border-radius:10px;display:block;margin-bottom:7px}
 .chatBox{max-height:260px;overflow-y:auto;background:#fff;border:1px solid #ffe0e6;border-radius:14px;padding:12px;margin:10px 0}
-.msg{max-width:82%;padding:9px 12px;border-radius:14px;margin:7px 0;line-height:1.5}
+.msg{max-width:82%;padding:9px 12px;border-radius:14px;margin:7px 0}
 .me{background:#e9042e;color:#fff;margin-left:auto}.them{background:#fff0f3;margin-right:auto}
-.bottom{display:none}.menu{display:none;border:0;background:#fff0f3;color:#e9042e;padding:10px 13px;border-radius:10px;font-size:20px;cursor:pointer}
-@media(max-width:850px){
-.sidebar{left:-270px;transition:.3s;z-index:50}.sidebar.open{left:0}
-.main{margin-left:0;padding:18px 4% 90px}.menu{display:block}
-.top h1{font-size:23px}.total{font-size:36px}
+.bottom{display:none}.menu{display:none;border:0;background:#fff0f3;color:#e9042e;padding:10px 13px;border-radius:10px;font-size:20px}
+@media(max-width:850px){.sidebar{left:-270px;transition:.3s;z-index:50}.sidebar.open{left:0}
+.main{margin-left:0;padding:18px 4% 90px}.menu{display:block}.top h1{font-size:23px}.total{font-size:36px}
 .money{gap:8px}.money div{padding:11px}.money b{font-size:16px}
-.actions,.staffGrid{grid-template-columns:1fr;gap:10px}.action{padding:17px}
-.products{grid-template-columns:1fr 1fr;gap:11px}.card img{height:115px}
-.bottom{display:flex;position:fixed;bottom:0;left:0;right:0;background:#fff;box-shadow:0 -3px 15px #0002;justify-content:space-around;padding:10px;z-index:40;font-size:11px;text-align:center}
-.bottom a:first-child{color:#e9042e;font-weight:bold}
-}
+.actions,.staffGrid{grid-template-columns:1fr}.products{grid-template-columns:1fr 1fr}.card img{height:115px}
+.bottom{display:flex;position:fixed;bottom:0;left:0;right:0;background:#fff;box-shadow:0 -3px 15px #0002;justify-content:space-around;padding:10px;font-size:11px;text-align:center;z-index:40}
+.bottom a:first-child{color:#e9042e;font-weight:bold}}
 </style></head><body>
 
 <aside class="sidebar" id="sidebar">
 <a class="logo" href="index.html">🇺🇸 USA <b>STORE</b><small>SHOP AMERICA • LIVE AMERICA</small></a>
 <div class="userbox"><b id="sideName">Loading...</b><p id="sidePhone"></p><p id="sideType"></p></div>
 <a class="active" href="dashboard.html">🏠 Dashboard</a>
-<a href="buy.html">🛍️ Buy Products</a>
-<a href="sell.html">💰 Sell Products</a>
-<a href="DBJ.html">⭐ DBJ</a>
-<a href="orders.html">📦 My Orders</a>
-<a href="wallet.html">👛 Wallet</a>
-<a href="wishlist.html">♡ Wishlist</a>
-<a href="profile.html">👤 Profile</a>
-<a href="contact.html">🎧 Customer Service</a>
+<a href="buy.html">🛍️ Buy Products</a><a href="sell.html">💰 Sell Products</a>
+<a href="DBJ.html">⭐ DBJ</a><a href="orders.html">📦 My Orders</a>
+<a href="wallet.html">👛 Wallet</a><a href="wishlist.html">♡ Wishlist</a>
+<a href="profile.html">👤 Profile</a><a href="contact.html">🎧 Customer Service</a>
 <a href="index.html">🌐 Back to Website</a>
 <button class="logout" id="logoutBtn">Logout</button>
 </aside>
@@ -79,33 +71,24 @@ a{text-decoration:none;color:inherit}
 <div class="top">
 <button class="menu" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
 <div><h1>Welcome back, <span id="username">...</span> 👋</h1>
-<p>Buy and sell with confidence on USA Store.</p>
-<span id="accountBadge">LOADING...</span></div>
+<p>Buy and sell with confidence on USA Store.</p><span id="accountBadge">LOADING...</span></div>
 <div class="icons"><a href="wishlist.html">♡</a><a href="buy.html">🛒</a><a href="profile.html">👤</a></div>
 </div>
 
-<section class="balance">
-<small id="balanceLabel">Total Balance</small>
+<section class="balance"><small id="balanceLabel">Total Balance</small>
 <div class="total" id="totalBalance">$0.00</div>
-<div class="money">
-<div>🇺🇸 USD<b id="usd">$0.00</b></div>
-<div>🇪🇺 EUR<b id="eur">€0.00</b></div>
-<div>🇬🇧 GBP<b id="gbp">£0.00</b></div>
-</div>
+<div class="money"><div>🇺🇸 USD<b id="usd">$0.00</b></div>
+<div>🇪🇺 EUR<b id="eur">€0.00</b></div><div>🇬🇧 GBP<b id="gbp">£0.00</b></div></div>
 </section>
 
-<div id="pendingBox">
-<h2>Staff Application Pending</h2>
-<p>Your staff account has not been approved yet. Once the admin approves you, your dashboard will change to <b>STAFF ACCOUNT</b> and staff controls will appear here.</p>
-</div>
+<div id="pendingBox"><h2>Staff Application Pending</h2>
+<p>Your staff account has not been approved yet. Once the admin approves you, staff controls will appear here.</p></div>
 
-<section id="staffPanel">
-<h2>💼 Staff Control</h2>
+<section id="staffPanel"><h2>💼 Staff Control</h2>
 <p>Welcome. You can manage products, sell requests, orders and customer care.</p>
 <div class="staffGrid">
 
-<div class="staffBox">
-<h3>Add Product</h3>
+<div class="staffBox"><h3>Add Product</h3>
 <input id="spName" placeholder="Product name">
 <input id="spPrice" type="number" step="0.01" placeholder="Price in USD">
 <select id="spCategory"><option>Fashion</option><option>Electronics</option><option>Home</option><option>Beauty</option><option>Sports</option><option>Toys</option></select>
@@ -114,30 +97,25 @@ a{text-decoration:none;color:inherit}
 <input id="spImageFile" type="file" accept="image/*">
 <input id="spImageUrl" placeholder="Or paste image URL">
 <img id="spPreview" style="width:100%;max-height:180px;object-fit:cover;border-radius:12px;display:none">
-<button class="btn" id="spSave">Save Product</button>
-</div>
+<button class="btn" id="spSave">Save Product</button></div>
 
-<div class="staffBox">
-<h3>Salary Wallet</h3>
+<div class="staffBox"><h3>Salary Wallet</h3>
 <p><b>USD:</b> <span id="salaryUSD">$0.00</span></p>
 <p><b>EUR:</b> <span id="salaryEUR">€0.00</span></p>
 <p><b>GBP:</b> <span id="salaryGBP">£0.00</span></p>
-<p style="margin-top:10px">Your salary will be paid into this wallet by the admin.</p>
-</div>
+<p style="margin-top:10px">Your salary will be paid into this wallet by the admin.</p></div>
 
-<div class="staffBox"><h3>Sell Requests</h3><div id="sellList">Loading...</div></div>
+<div class="staffBox"><h3>All Products</h3><div id="staffProducts">Loading...</div></div>
 <div class="staffBox"><h3>Customer Orders</h3><div id="staffOrders">Loading...</div></div>
+<div class="staffBox"><h3>Sell Requests</h3><div id="sellList">Loading...</div></div>
 <div class="staffBox"><h3>Customer Care</h3><div id="careList">Loading...</div><div id="careArea"></div></div>
 
-<div class="staffBox">
-<h3>Chat Admin</h3>
+<div class="staffBox"><h3>Chat Admin</h3>
 <div class="chatBox" id="adminChatBox"></div>
 <textarea id="adminChatInput" rows="2" placeholder="Message the admin..."></textarea>
-<button class="btn" id="adminChatSend">Send to Admin</button>
-</div>
+<button class="btn" id="adminChatSend">Send to Admin</button></div>
 
-</div>
-</section>
+</div></section>
 
 <div class="actions">
 <div class="action"><h2>🛍️ Buying</h2><p>Shop fashion, electronics, shoes, bags and more.</p><a class="btn" href="buy.html">Start Buying</a></div>
@@ -148,17 +126,11 @@ a{text-decoration:none;color:inherit}
 <div class="products" id="products"></div>
 </main>
 
-<nav class="bottom">
-<a href="dashboard.html">⌂<br>Home</a>
-<a href="buy.html">🛍️<br>Buy</a>
-<a href="DBJ.html">⭐<br>DBJ</a>
-<a href="orders.html">📦<br>Orders</a>
-<a href="profile.html">○<br>Account</a>
-</nav>
+<nav class="bottom"><a href="dashboard.html">⌂<br>Home</a><a href="buy.html">🛍️<br>Buy</a>
+<a href="DBJ.html">⭐<br>DBJ</a><a href="orders.html">📦<br>Orders</a><a href="profile.html">○<br>Account</a></nav>
 
 <script>
-const items=[
-["Wireless Headphones","$79.99","photo-1505740420928-5e560c06d30e"],
+const items=[["Wireless Headphones","$79.99","photo-1505740420928-5e560c06d30e"],
 ["Running Shoes","$59.99","photo-1542291026-7eec264c27ff"],
 ["Smart Watch","$149.99","photo-1523275335684-37898b6baf30"],
 ["Classic Hoodie","$39.99","photo-1556821840-3a63f95609a7"]];
@@ -171,59 +143,40 @@ document.getElementById("products").innerHTML=items.map(p=>`
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {getFirestore,doc,collection,onSnapshot,addDoc,setDoc,serverTimestamp}
+import {getFirestore,doc,collection,onSnapshot,addDoc,setDoc,updateDoc,serverTimestamp}
 from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
-const firebaseConfig={
-  apiKey:"AIzaSyDWQ7Ffbf1_HbaC14phT-18Assz6MuURaw",
-  authDomain:"usstore-287f9.firebaseapp.com",
-  projectId:"usstore-287f9",
-  storageBucket:"usstore-287f9.firebasestorage.app",
-  messagingSenderId:"1062377938333",
-  appId:"1:1062377938333:web:a07974d3bc38619df02374",
-  measurementId:"G-H3JQ8SWBRF"
-};
-const app=initializeApp(firebaseConfig);
-const auth=getAuth(app);
-const db=getFirestore(app);
-const $=id=>document.getElementById(id);
+const firebaseConfig={apiKey:"AIzaSyDWQ7Ffbf1_HbaC14phT-18Assz6MuURaw",authDomain:"usstore-287f9.firebaseapp.com",projectId:"usstore-287f9",storageBucket:"usstore-287f9.firebasestorage.app",messagingSenderId:"1062377938333",appId:"1:1062377938333:web:a07974d3bc38619df02374",measurementId:"G-H3JQ8SWBRF"};
+const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id);
 let currentUser=null,myName="User",staffStarted=false,imageData="";
 
+function compress(file,callback){
+  const img=new Image();
+  img.onload=()=>{
+    const c=document.createElement("canvas"),s=Math.min(1,800/img.width);
+    c.width=img.width*s;c.height=img.height*s;
+    c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+    callback(c.toDataURL("image/jpeg",0.72));
+  };img.src=URL.createObjectURL(file);
+}
 async function logActivity(action,details){
-  try{
-    await addDoc(collection(db,"staffActivity"),{
-      staffId:currentUser.uid,staffName:myName,action,details,createdAt:serverTimestamp()
-    });
-  }catch(e){}
+  try{await addDoc(collection(db,"staffActivity"),{staffId:currentUser.uid,staffName:myName,action,details,createdAt:serverTimestamp()});}catch(e){}
 }
 
 onAuthStateChanged(auth,user=>{
   if(!user){location.href="login.html";return;}
   currentUser=user;
   onSnapshot(doc(db,"users",user.uid),snap=>{
-    const data=snap.exists()?snap.data():{};
-    myName=data.username||"User";
-    const isStaff=data.accountType==="staff";
-    const approved=isStaff&&data.staffStatus==="approved";
-
-    $("username").textContent=myName;
-    $("sideName").textContent=myName;
-    $("sidePhone").textContent=data.phone||"";
-    $("sideType").textContent=approved?"STAFF ACCOUNT":
-      isStaff?"STAFF ACCOUNT - "+(data.staffStatus||"pending"):"CUSTOMER ACCOUNT";
-    $("accountBadge").textContent=approved?"STAFF ACCOUNT":
-      isStaff?"STAFF - "+String(data.staffStatus||"pending").toUpperCase():"CUSTOMER ACCOUNT";
+    const d=snap.exists()?snap.data():{};
+    myName=d.username||"User";
+    const isStaff=d.accountType==="staff",approved=isStaff&&d.staffStatus==="approved";
+    $("username").textContent=myName;$("sideName").textContent=myName;$("sidePhone").textContent=d.phone||"";
+    $("sideType").textContent=approved?"STAFF ACCOUNT":isStaff?"STAFF ACCOUNT - "+(d.staffStatus||"pending"):"CUSTOMER ACCOUNT";
+    $("accountBadge").textContent=approved?"STAFF ACCOUNT":isStaff?"STAFF - "+String(d.staffStatus||"pending").toUpperCase():"CUSTOMER ACCOUNT";
     $("balanceLabel").textContent=approved?"Salary / Total Balance":"Total Balance";
-
-    const u=Number(data.balanceUSD||0),e=Number(data.balanceEUR||0),g=Number(data.balanceGBP||0);
-    $("totalBalance").textContent="$"+u.toFixed(2);
-    $("usd").textContent="$"+u.toFixed(2);
-    $("eur").textContent="€"+e.toFixed(2);
-    $("gbp").textContent="£"+g.toFixed(2);
-    $("salaryUSD").textContent="$"+u.toFixed(2);
-    $("salaryEUR").textContent="€"+e.toFixed(2);
-    $("salaryGBP").textContent="£"+g.toFixed(2);
-
+    const u=Number(d.balanceUSD||0),e=Number(d.balanceEUR||0),g=Number(d.balanceGBP||0);
+    $("totalBalance").textContent="$"+u.toFixed(2);$("usd").textContent="$"+u.toFixed(2);
+    $("eur").textContent="€"+e.toFixed(2);$("gbp").textContent="£"+g.toFixed(2);
+    $("salaryUSD").textContent="$"+u.toFixed(2);$("salaryEUR").textContent="€"+e.toFixed(2);$("salaryGBP").textContent="£"+g.toFixed(2);
     $("staffPanel").style.display=approved?"block":"none";
     $("pendingBox").style.display=(isStaff&&!approved)?"block":"none";
     if(approved&&!staffStarted){staffStarted=true;startStaff();}
@@ -231,122 +184,116 @@ onAuthStateChanged(auth,user=>{
 });
 
 $("spImageFile").onchange=e=>{
-  const file=e.target.files[0];if(!file)return;
-  const img=new Image();
-  img.onload=()=>{
-    const canvas=document.createElement("canvas");
-    const scale=Math.min(1,800/img.width);
-    canvas.width=img.width*scale;canvas.height=img.height*scale;
-    canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);
-    imageData=canvas.toDataURL("image/jpeg",0.72);
-    $("spPreview").src=imageData;$("spPreview").style.display="block";
-  };
-  img.src=URL.createObjectURL(file);
+  if(e.target.files[0])compress(e.target.files[0],data=>{
+    imageData=data;$("spPreview").src=data;$("spPreview").style.display="block";
+  });
 };
-
 $("spSave").onclick=async()=>{
   if(!$("spName").value.trim())return alert("Please enter a product name.");
   try{
-    await addDoc(collection(db,"products"),{
-      name:$("spName").value.trim(),price:Number($("spPrice").value||0),
-      category:$("spCategory").value,description:$("spDesc").value.trim(),
-      image:imageData||$("spImageUrl").value.trim(),
-      addedBy:myName,addedById:currentUser.uid,createdAt:serverTimestamp()
-    });
+    await addDoc(collection(db,"products"),{name:$("spName").value.trim(),price:Number($("spPrice").value||0),
+    category:$("spCategory").value,description:$("spDesc").value.trim(),
+    image:imageData||$("spImageUrl").value.trim(),addedBy:myName,addedById:currentUser.uid,createdAt:serverTimestamp()});
     await logActivity("Added product",$("spName").value.trim());
     alert("Product saved successfully.");
   }catch(e){alert("Could not save product: "+e.message);}
 };
 
 function startStaff(){
-  onSnapshot(collection(db,"sellRequests"),snap=>{
-    $("sellList").innerHTML=snap.empty?"No sell requests yet.":"";
+  onSnapshot(collection(db,"products"),snap=>{
+    $("staffProducts").innerHTML=snap.empty?"No products yet.":"";
     snap.forEach(d=>{
-      const s=d.data(),div=document.createElement("div");
-      div.className="mini";
-      div.textContent=`${s.username||s.name||"User"} - ${s.phone||""} - ${s.productName||s.product||""}`;
-      $("sellList").appendChild(div);
+      const p=d.data(),div=document.createElement("div");div.className="mini";
+      div.innerHTML=`${p.image?`<img src="${p.image}">`:""}<b></b><br>${p.category||""} - $${Number(p.price||0).toFixed(2)}<br>
+      <label>New Price<input type="number" step="0.01" value="${p.price||0}" id="price-${d.id}"></label>
+      <label>Update Product Image<input type="file" accept="image/*" id="file-${d.id}"></label>`;
+      div.querySelector("b").textContent=p.name||"Product";
+      const btn=document.createElement("button");btn.className="btn";btn.textContent="Update Product";
+      btn.onclick=async()=>{
+        const file=$("file-"+d.id).files[0];
+        const save=async(image)=>{
+          const data={price:Number($("price-"+d.id).value||0)};
+          if(image)data.image=image;
+          await updateDoc(doc(db,"products",d.id),data);
+          await logActivity("Updated product",p.name||"");
+          alert("Product updated.");
+        };
+        if(file)compress(file,save);else save("");
+      };
+      div.appendChild(btn);$("staffProducts").appendChild(div);
     });
-  },e=>$("sellList").textContent="Error: "+e.message);
+  },e=>$("staffProducts").textContent="Error: "+e.message);
 
   onSnapshot(collection(db,"orders"),snap=>{
     $("staffOrders").innerHTML=snap.empty?"No orders yet.":"";
     snap.forEach(d=>{
-      const o=d.data(),div=document.createElement("div");
-      div.className="mini";
-      div.innerHTML=`<b></b><br>Phone: ${o.phone||""}<br>
-      Product: ${o.productName||""}<br>
-      Paid: ${o.currency||"USD"} ${Number(o.amountPaid??o.price??0).toFixed(2)}<br>
-      Status: <b>${o.status||"pending"}</b><br>`;
+      const o=d.data(),div=document.createElement("div");div.className="mini";
+      div.innerHTML=`<b></b><br>Phone: ${o.phone||""}<br>Product: ${o.productName||""}<br>
+      Paid: ${o.currency||"USD"} ${Number(o.amountPaid??o.price??0).toFixed(2)}<br>Status: <b>${o.status||"pending"}</b><br>`;
       div.querySelector("b").textContent=o.username||"User";
-
       if(!o.status||o.status==="pending"){
-        const btn=document.createElement("button");
-        btn.className="btn";btn.textContent="Approve Order";
+        const btn=document.createElement("button");btn.className="btn";btn.textContent="Approve Order";
         btn.onclick=async()=>{
           await setDoc(doc(db,"orders",d.id),{status:"approved",approvedBy:myName},{merge:true});
           await logActivity("Approved order",(o.username||"User")+" - "+(o.productName||""));
           alert("Order approved.");
-        };
-        div.appendChild(btn);
+        };div.appendChild(btn);
       }
       if(o.status==="approved"){
-        const btn=document.createElement("button");
-        btn.className="btn";btn.textContent="Mark as Delivered";
+        const btn=document.createElement("button");btn.className="btn";btn.textContent="Mark as Delivered";
         btn.onclick=async()=>{
           await setDoc(doc(db,"orders",d.id),{status:"delivered",deliveredBy:myName},{merge:true});
           await logActivity("Delivered order",(o.username||"User")+" - "+(o.productName||""));
           alert("Order marked as delivered.");
-        };
-        div.appendChild(btn);
+        };div.appendChild(btn);
       }
       $("staffOrders").appendChild(div);
     });
   },e=>$("staffOrders").textContent="Error: "+e.message);
 
+  onSnapshot(collection(db,"sellRequests"),snap=>{
+    $("sellList").innerHTML=snap.empty?"No sell requests yet.":"";
+    snap.forEach(d=>{
+      const s=d.data(),div=document.createElement("div");div.className="mini";
+      div.textContent=`${s.username||s.name||"User"} - ${s.phone||""} - ${s.productName||s.product||""}`;
+      $("sellList").appendChild(div);
+    });
+  },e=>$("sellList").textContent="Error: "+e.message);
+
   onSnapshot(collection(db,"chats"),snap=>{
     $("careList").innerHTML=snap.empty?"No customer messages yet.":"";
     snap.forEach(d=>{
-      const c=d.data(),div=document.createElement("div");
-      div.className="mini";
+      const c=d.data(),div=document.createElement("div");div.className="mini";
       div.innerHTML=`<b></b><br><span></span><br>`;
       div.querySelector("b").textContent=c.username||"Customer";
       div.querySelector("span").textContent=c.lastMessage||"";
-      const btn=document.createElement("button");
-      btn.className="btn";btn.textContent="Reply";
+      const btn=document.createElement("button");btn.className="btn";btn.textContent="Reply";
       btn.onclick=()=>openCare(d.id,c.username||"Customer");
-      div.appendChild(btn);
-      $("careList").appendChild(div);
+      div.appendChild(btn);$("careList").appendChild(div);
     });
   },e=>$("careList").textContent="Error: "+e.message);
 
   onSnapshot(collection(db,"staffChats",currentUser.uid,"messages"),snap=>{
-    let msgs=[];
-    snap.forEach(d=>{const m=d.data();msgs.push({...m,time:m.createdAt?.toMillis?m.createdAt.toMillis():0});});
-    msgs.sort((a,b)=>a.time-b.time);
-    $("adminChatBox").innerHTML="";
+    let msgs=[];snap.forEach(d=>{const m=d.data();msgs.push({...m,time:m.createdAt?.toMillis?m.createdAt.toMillis():0});});
+    msgs.sort((a,b)=>a.time-b.time);$("adminChatBox").innerHTML="";
     msgs.forEach(m=>{
       const div=document.createElement("div");
       div.className="msg "+(m.sender==="staff"?"me":"them");
       div.textContent=(m.sender==="staff"?"You: ":"Admin: ")+(m.text||"");
       $("adminChatBox").appendChild(div);
-    });
-    $("adminChatBox").scrollTop=$("adminChatBox").scrollHeight;
-  },e=>$("adminChatBox").textContent="Error: "+e.message);
+    });$("adminChatBox").scrollTop=$("adminChatBox").scrollHeight;
+  });
 }
 
 let unsubCare=null;
 function openCare(uid,name){
   if(unsubCare)unsubCare();
-  $("careArea").innerHTML=`<h3>Chat with ${name}</h3>
-  <div class="chatBox" id="careBox"></div>
+  $("careArea").innerHTML=`<h3>Chat with ${name}</h3><div class="chatBox" id="careBox"></div>
   <textarea id="careInput" rows="2" placeholder="Reply to customer..."></textarea>
   <button class="btn" id="careSend">Send Reply</button>`;
   unsubCare=onSnapshot(collection(db,"chats",uid,"messages"),snap=>{
-    let msgs=[];
-    snap.forEach(d=>{const m=d.data();msgs.push({...m,time:m.createdAt?.toMillis?m.createdAt.toMillis():0});});
-    msgs.sort((a,b)=>a.time-b.time);
-    $("careBox").innerHTML="";
+    let msgs=[];snap.forEach(d=>{const m=d.data();msgs.push({...m,time:m.createdAt?.toMillis?m.createdAt.toMillis():0});});
+    msgs.sort((a,b)=>a.time-b.time);$("careBox").innerHTML="";
     msgs.forEach(m=>{
       const div=document.createElement("div");
       div.className="msg "+(m.sender==="admin"?"me":"them");
@@ -355,32 +302,19 @@ function openCare(uid,name){
     });
   });
   $("careSend").onclick=async()=>{
-    const text=$("careInput").value.trim();if(!text)return;
-    $("careInput").value="";
-    await addDoc(collection(db,"chats",uid,"messages"),{
-      text,sender:"admin",username:myName,staffId:currentUser.uid,createdAt:serverTimestamp()
-    });
+    const text=$("careInput").value.trim();if(!text)return;$("careInput").value="";
+    await addDoc(collection(db,"chats",uid,"messages"),{text,sender:"admin",username:myName,staffId:currentUser.uid,createdAt:serverTimestamp()});
     await setDoc(doc(db,"chats",uid),{lastMessage:text,updatedAt:serverTimestamp()},{merge:true});
     await logActivity("Replied to customer care",name+": "+text);
   };
 }
 
 $("adminChatSend").onclick=async()=>{
-  const text=$("adminChatInput").value.trim();if(!text)return;
-  $("adminChatInput").value="";
+  const text=$("adminChatInput").value.trim();if(!text)return;$("adminChatInput").value="";
   try{
-    await setDoc(doc(db,"staffChats",currentUser.uid),{
-      staffId:currentUser.uid,staffName:myName,lastMessage:text,updatedAt:serverTimestamp()
-    },{merge:true});
-    await addDoc(collection(db,"staffChats",currentUser.uid,"messages"),{
-      text,sender:"staff",username:myName,createdAt:serverTimestamp()
-    });
+    await setDoc(doc(db,"staffChats",currentUser.uid),{staffId:currentUser.uid,staffName:myName,lastMessage:text,updatedAt:serverTimestamp()},{merge:true});
+    await addDoc(collection(db,"staffChats",currentUser.uid,"messages"),{text,sender:"staff",username:myName,createdAt:serverTimestamp()});
   }catch(e){alert("Could not send message: "+e.message);}
 };
-
-$("logoutBtn").onclick=async()=>{
-  await signOut(auth);
-  location.href="login.html";
-};
-</script>
-</body></html>
+$("logoutBtn").onclick=async()=>{await signOut(auth);location.href="login.html";};
+</script></body></html>
