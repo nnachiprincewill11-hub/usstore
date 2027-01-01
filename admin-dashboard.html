@@ -16,6 +16,7 @@ section{display:none;background:#fff;border:1px solid #ffe0e6;border-radius:20px
 section.active{display:block}
 h2{color:#e9042e;margin-bottom:16px}
 .card{border:1px solid #ffe0e6;border-radius:16px;padding:16px;margin:12px 0;background:#fffafb;line-height:1.6;word-break:break-word}
+.card img{width:110px;height:85px;object-fit:cover;border-radius:12px;display:block;margin-bottom:8px}
 input,textarea,select{width:100%;padding:12px;border:1px solid #ffd0da;border-radius:12px;margin:6px 0 12px}
 .grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
 .chatBox{border:1px solid #ffe0e6;border-radius:16px;padding:15px;max-height:350px;overflow-y:auto;background:#fffafb;margin:12px 0}
@@ -35,24 +36,24 @@ input,textarea,select{width:100%;padding:12px;border:1px solid #ffd0da;border-ra
 <main>
 <p id="status">Loading...</p>
 <div class="tabs">
-<button class="active" onclick="showTab('customersTab',this)">🛍️ Customers</button>
-<button onclick="showTab('staffTab',this)">💼 Staff</button>
-<button onclick="showTab('dbjTab',this)">⭐ DBJ Chats</button>
-<button onclick="showTab('careTab',this)">🎧 Customer Care</button>
-<button onclick="showTab('staffChatTab',this)">👑 Staff Chat</button>
-<button onclick="showTab('activityTab',this)">👀 Staff Activity</button>
-<button onclick="showTab('welcomeTab',this)">⭐ Welcome</button>
-<button onclick="showTab('productsTab',this)">🛍️ Products</button>
-<button onclick="showTab('ordersTab',this)">📦 Orders</button>
-<button onclick="showTab('sellTab',this)">💰 Sell Requests</button>
+<button class="active" onclick="showTab('customersTab',this)">Customers</button>
+<button onclick="showTab('staffTab',this)">Staff</button>
+<button onclick="showTab('dbjTab',this)">DBJ Chats</button>
+<button onclick="showTab('careTab',this)">Customer Care</button>
+<button onclick="showTab('staffChatTab',this)">Staff Chat</button>
+<button onclick="showTab('activityTab',this)">Staff Activity</button>
+<button onclick="showTab('welcomeTab',this)">Welcome</button>
+<button onclick="showTab('productsTab',this)">Products</button>
+<button onclick="showTab('ordersTab',this)">Orders</button>
+<button onclick="showTab('sellTab',this)">Sell Requests</button>
 </div>
 
-<section id="customersTab" class="active"><h2>🛍️ Customers & Balance</h2><div id="customersList"></div></section>
-<section id="staffTab"><h2>💼 Staff & Salary</h2><div id="staffList"></div></section>
-<section id="dbjTab"><h2>⭐ DBJ Chats (Admin Only)</h2><div id="dbjList"></div><div id="dbjArea"></div></section>
-<section id="careTab"><h2>🎧 Customer Care</h2><div id="careList"></div><div id="careArea"></div></section>
-<section id="staffChatTab"><h2>👑 Staff Chat (Staff Only)</h2><div id="staffChatList"></div><div id="staffChatArea"></div></section>
-<section id="activityTab"><h2>👀 Staff Activity</h2><div id="activityList"></div></section>
+<section id="customersTab" class="active"><h2>Customers & Balance</h2><div id="customersList"></div></section>
+<section id="staffTab"><h2>Staff & Salary</h2><div id="staffList"></div></section>
+<section id="dbjTab"><h2>DBJ Chats (Admin Only)</h2><div id="dbjList"></div><div id="dbjArea"></div></section>
+<section id="careTab"><h2>Customer Care</h2><div id="careList"></div><div id="careArea"></div></section>
+<section id="staffChatTab"><h2>Staff Chat</h2><div id="staffChatList"></div><div id="staffChatArea"></div></section>
+<section id="activityTab"><h2>Staff Activity</h2><div id="activityList"></div></section>
 
 <section id="welcomeTab">
 <h2>DBJ Welcome Message</h2>
@@ -64,12 +65,16 @@ input,textarea,select{width:100%;padding:12px;border:1px solid #ffd0da;border-ra
 </section>
 
 <section id="productsTab">
-<h2>Add Product</h2>
+<h2>Products</h2>
+<button id="seedBtn" style="font-size:16px;padding:14px 24px">Add Default Products</button>
+<p style="color:#666;margin:8px 0 20px">Press this button once to add all ready-made products to the store.</p>
+
+<h2>Add New Product</h2>
 <input id="pName" placeholder="Product name">
 <input id="pPrice" type="number" step="0.01" placeholder="Price">
-<label><b>📸 Update Product Image from Phone</b></label>
+<label><b>Update Product Image</b></label>
 <input id="pImageFile" type="file" accept="image/*">
-<input id="pImage" placeholder="Or image URL / images/shoe1.jpg">
+<input id="pImage" placeholder="Or image URL">
 <img id="pPreview" style="width:100%;max-height:200px;object-fit:cover;border-radius:14px;display:none;margin-bottom:12px">
 <select id="pCategory"><option>Fashion</option><option>Electronics</option><option>Home</option><option>Beauty</option><option>Sports</option><option>Toys</option></select>
 <textarea id="pDesc" placeholder="Description"></textarea>
@@ -94,7 +99,7 @@ function showTab(id,btn){
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,onAuthStateChanged,signOut}
 from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {getFirestore,doc,getDoc,collection,onSnapshot,updateDoc,setDoc,addDoc,deleteDoc,serverTimestamp,increment}
+import {getFirestore,doc,getDoc,getDocs,collection,onSnapshot,updateDoc,setDoc,addDoc,deleteDoc,serverTimestamp,increment}
 from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig={
@@ -111,32 +116,79 @@ const auth=getAuth(app);
 const db=getFirestore(app);
 const $=id=>document.getElementById(id);
 let imageData="";
+const img=id=>"https://images.unsplash.com/"+id+"?w=600";
+
+const defaultProducts=[
+["Classic Hoodie",39.99,"Fashion","Comfortable premium hoodie for everyday wear.","photo-1556821840-3a63f95609a7"],
+["Running Shoes",59.99,"Fashion","Lightweight and comfortable running shoes.","photo-1542291026-7eec264c27ff"],
+["Leather Handbag",89.99,"Fashion","Elegant handbag with spacious compartments.","photo-1584917865442-de89df76afd3"],
+["Sunglasses",24.99,"Fashion","Stylish sunglasses with UV protection.","photo-1572635196237-14b3f281503f"],
+["Denim Jacket",69.99,"Fashion","Classic denim jacket for all seasons.","photo-1551537482-f2075a1d41f2"],
+["Wireless Headphones",79.99,"Electronics","Clear sound with long battery life.","photo-1505740420928-5e560c06d30e"],
+["Smart Watch",149.99,"Electronics","Fitness tracking, calls and notifications.","photo-1523275335684-37898b6baf30"],
+["Smartphone",499.99,"Electronics","Fast performance and a brilliant display.","photo-1511707171634-5f897ff02aa9"],
+["Laptop",799.99,"Electronics","Powerful laptop for work and entertainment.","photo-1496181133206-80ce9b88a853"],
+["Wireless Earbuds",49.99,"Electronics","Compact earbuds with deep bass.","photo-1590658268037-6bf12165a8df"],
+["Modern Sofa",399.99,"Home","Comfortable sofa for your living room.","photo-1555041469-a586c61ea9bc"],
+["Table Lamp",34.99,"Home","Warm light for your bedroom or office.","photo-1507473885765-e6ed057f782c"],
+["Kitchen Blender",59.99,"Home","Powerful blender for smoothies and meals.","photo-1570222094114-d054a817e56b"],
+["Wall Clock",29.99,"Home","Modern clock for home decoration.","photo-1563861826100-9cb868fdbe1c"],
+["Coffee Maker",89.99,"Home","Fresh coffee at home every morning.","photo-1517668808822-9ebb02f2a0e6"],
+["Luxury Perfume",74.99,"Beauty","Long-lasting fragrance for day and night.","photo-1541643600914-78b084683601"],
+["Makeup Set",44.99,"Beauty","Complete makeup essentials in one set.","photo-1596462502278-27bfdc403348"],
+["Skincare Set",54.99,"Beauty","Gentle skincare for healthy glowing skin.","photo-1556228720-195a672e8a03"],
+["Lipstick Collection",19.99,"Beauty","Beautiful shades for every occasion.","photo-1586495777744-4413f21062fa"],
+["Basketball",29.99,"Sports","Durable basketball for indoor and outdoor use.","photo-1546519638-68e109498ffc"],
+["Dumbbell Set",69.99,"Sports","Build strength at home or in the gym.","photo-1638536532686-d610adfc8e5c"],
+["Yoga Mat",24.99,"Sports","Non-slip mat for yoga and exercise.","photo-1601925260368-ae2f83cf8b7f"],
+["Bicycle Helmet",39.99,"Sports","Lightweight helmet for safe cycling.","photo-1557803175-2358fb1a4c9d"],
+["Teddy Bear",22.99,"Toys","Soft and cuddly teddy bear for children.","photo-1559454403-b8fb88521f11"],
+["Toy Car Set",27.99,"Toys","Fun and colorful toy cars for kids.","photo-1594787318286-3d835c1d207f"],
+["Building Blocks",34.99,"Toys","Creative building blocks for learning and fun.","photo-1587654780291-39c9404d746b"],
+["Remote Control Car",49.99,"Toys","Fast remote control car with rechargeable battery.","photo-1596461404969-9ae70f2830c1"]
+];
+
+$("seedBtn").onclick=async()=>{
+  $("seedBtn").disabled=true;
+  $("seedBtn").textContent="Adding products...";
+  try{
+    const existing=await getDocs(collection(db,"products"));
+    const names=new Set();
+    existing.forEach(d=>names.add((d.data().name||"").toLowerCase()));
+    let added=0;
+    for(const p of defaultProducts){
+      if(names.has(p[0].toLowerCase()))continue;
+      await addDoc(collection(db,"products"),{
+        name:p[0],price:p[1],category:p[2],description:p[3],
+        image:img(p[4]),addedBy:"Admin",createdAt:serverTimestamp()
+      });
+      added++;
+    }
+    alert(added?added+" products added successfully.":"All default products are already in the store.");
+  }catch(e){alert("Could not add products: "+e.message);}
+  $("seedBtn").disabled=false;
+  $("seedBtn").textContent="Add Default Products";
+};
 
 onAuthStateChanged(auth,async user=>{
   if(!user){location.href="admin.html";return;}
   if(user.email!=="admin@gmail.com"){
     alert("You are not admin");
-    await signOut(auth);
-    location.href="admin.html";
-    return;
+    await signOut(auth);location.href="admin.html";return;
   }
   $("adminName").textContent=user.email;
-  $("status").textContent="✅ Welcome Admin";
+  $("status").textContent="Welcome Admin";
   loadUsers();loadSettings();loadProducts();loadOrders();loadSell();loadActivity();
-  loadChatList("dbjChats","dbjList","dbjArea","⭐ DBJ");
-  loadChatList("chats","careList","careArea","🎧 Customer Care");
-  loadChatList("staffChats","staffChatList","staffChatArea","💼 Staff");
+  loadChatList("dbjChats","dbjList","dbjArea","DBJ");
+  loadChatList("chats","careList","careArea","Customer Care");
+  loadChatList("staffChats","staffChatList","staffChatArea","Staff");
 });
 
-$("logoutBtn").onclick=async()=>{
-  await signOut(auth);
-  location.href="admin.html";
-};
+$("logoutBtn").onclick=async()=>{await signOut(auth);location.href="admin.html";};
 
 function userCard(d,u,isStaff){
-  const div=document.createElement("div");
-  div.className="card";
-  div.innerHTML=`<b style="font-size:19px"></b> <span class="badge">${isStaff?"💼 STAFF ACCOUNT":"🛍️ CUSTOMER ACCOUNT"}</span><br>
+  const div=document.createElement("div");div.className="card";
+  div.innerHTML=`<b style="font-size:19px"></b> <span class="badge">${isStaff?"STAFF ACCOUNT":"CUSTOMER ACCOUNT"}</span><br>
   ${isStaff?"Status: <b>"+(u.staffStatus||"pending")+"</b><br>":""}
   Phone: ${u.phone||""}<br>Country: ${u.country||""}<br>Email: ${u.email||""}
   <div class="grid">
@@ -145,72 +197,48 @@ function userCard(d,u,isStaff){
   <label>GBP<input type="number" step="0.01" value="${u.balanceGBP||0}" id="gbp-${d.id}"></label>
   </div>`;
   div.querySelector("b").textContent=u.username||"No username";
-
-  const save=document.createElement("button");
-  save.textContent="Save Balance";
+  const save=document.createElement("button");save.textContent="Save Balance";
   save.onclick=async()=>{
     await updateDoc(doc(db,"users",d.id),{
       balanceUSD:Number($("usd-"+d.id).value||0),
       balanceEUR:Number($("eur-"+d.id).value||0),
       balanceGBP:Number($("gbp-"+d.id).value||0)
-    });
-    alert("Balance updated ✅");
-  };
-  div.appendChild(save);
+    });alert("Balance updated.");
+  };div.appendChild(save);
 
   if(isStaff){
-    const approve=document.createElement("button");
-    approve.textContent="✅ Approve Staff";
-    approve.onclick=async()=>{
-      await updateDoc(doc(db,"users",d.id),{staffStatus:"approved"});
-      alert("Staff approved ✅");
-    };
-    const reject=document.createElement("button");
-    reject.textContent="❌ Reject Staff";
-    reject.onclick=async()=>{
-      await updateDoc(doc(db,"users",d.id),{staffStatus:"rejected"});
-      alert("Staff rejected");
-    };
+    const approve=document.createElement("button");approve.textContent="Approve Staff";
+    approve.onclick=async()=>{await updateDoc(doc(db,"users",d.id),{staffStatus:"approved"});alert("Staff approved.");};
+    const reject=document.createElement("button");reject.textContent="Reject Staff";
+    reject.onclick=async()=>{await updateDoc(doc(db,"users",d.id),{staffStatus:"rejected"});alert("Staff rejected.");};
     div.appendChild(approve);div.appendChild(reject);
-
     const salary=document.createElement("div");
-    salary.innerHTML=`<h3 style="color:#e9042e;margin:14px 0 6px">💰 Pay Salary</h3>
-    <div class="grid">
-    <input type="number" step="0.01" placeholder="Salary amount" id="salary-${d.id}">
-    <select id="salaryCur-${d.id}"><option value="balanceUSD">USD $</option><option value="balanceEUR">EUR €</option><option value="balanceGBP">GBP £</option></select>
-    </div>`;
-    const pay=document.createElement("button");
-    pay.textContent="💵 Pay Salary";
+    salary.innerHTML=`<h3 style="color:#e9042e;margin:14px 0 6px">Pay Salary</h3>
+    <div class="grid"><input type="number" step="0.01" placeholder="Salary amount" id="salary-${d.id}">
+    <select id="salaryCur-${d.id}"><option value="balanceUSD">USD $</option><option value="balanceEUR">EUR €</option><option value="balanceGBP">GBP £</option></select></div>`;
+    const pay=document.createElement("button");pay.textContent="Pay Salary";
     pay.onclick=async()=>{
       const amount=Number($("salary-"+d.id).value||0);
-      if(amount<=0)return alert("Put salary amount");
-      const field=$("salaryCur-"+d.id).value;
-      await updateDoc(doc(db,"users",d.id),{[field]:increment(amount)});
-      alert("Salary paid ✅ E don enter staff wallet.");
+      if(amount<=0)return alert("Enter salary amount.");
+      await updateDoc(doc(db,"users",d.id),{[$("salaryCur-"+d.id).value]:increment(amount)});
+      alert("Salary paid successfully.");
     };
-    salary.appendChild(pay);
-    div.appendChild(salary);
+    salary.appendChild(pay);div.appendChild(salary);
   }
   return div;
 }
 
 function loadUsers(){
   onSnapshot(collection(db,"users"),snap=>{
-    $("customersList").innerHTML="";
-    $("staffList").innerHTML="";
-    let customers=0,staff=0;
+    $("customersList").innerHTML="";$("staffList").innerHTML="";
+    let c=0,s=0;
     snap.forEach(d=>{
       const u=d.data();
-      if(u.accountType==="staff"){
-        staff++;
-        $("staffList").appendChild(userCard(d,u,true));
-      }else{
-        customers++;
-        $("customersList").appendChild(userCard(d,u,false));
-      }
+      if(u.accountType==="staff"){s++;$("staffList").appendChild(userCard(d,u,true));}
+      else{c++;$("customersList").appendChild(userCard(d,u,false));}
     });
-    if(!customers)$("customersList").textContent="No customers yet.";
-    if(!staff)$("staffList").textContent="No staff yet.";
+    if(!c)$("customersList").textContent="No customers yet.";
+    if(!s)$("staffList").textContent="No staff yet.";
   },e=>$("customersList").textContent="Error: "+e.message);
 }
 
@@ -219,16 +247,13 @@ function loadChatList(colName,listId,areaId,label){
   onSnapshot(collection(db,colName),snap=>{
     $(listId).innerHTML="";
     snap.forEach(d=>{
-      const c=d.data(),div=document.createElement("div");
-      div.className="card";
+      const c=d.data(),div=document.createElement("div");div.className="card";
       div.innerHTML=`<b></b><br>Last: <span></span><br><br>`;
-      div.querySelector("b").textContent=(c.username||c.staffName||"User")+" • "+label;
+      div.querySelector("b").textContent=(c.username||c.staffName||"User")+" - "+label;
       div.querySelector("span").textContent=c.lastMessage||"";
-      const btn=document.createElement("button");
-      btn.textContent="Open Chat";
+      const btn=document.createElement("button");btn.textContent="Open Chat";
       btn.onclick=()=>openChat(colName,d.id,c.username||c.staffName||"User",areaId);
-      div.appendChild(btn);
-      $(listId).appendChild(div);
+      div.appendChild(btn);$(listId).appendChild(div);
     });
     if(snap.empty)$(listId).textContent="No chats yet.";
   },e=>$(listId).textContent="Error: "+e.message);
@@ -236,34 +261,25 @@ function loadChatList(colName,listId,areaId,label){
 
 function openChat(colName,uid,name,areaId){
   if(unsubs[colName])unsubs[colName]();
-  $(areaId).innerHTML=`<h2>Chat with ${name}</h2>
-  <div class="chatBox" id="msgs-${colName}"></div>
+  $(areaId).innerHTML=`<h2>Chat with ${name}</h2><div class="chatBox" id="msgs-${colName}"></div>
   <textarea id="reply-${colName}" rows="2" placeholder="Reply..."></textarea>
   <button id="send-${colName}">Send Reply</button>`;
-
   unsubs[colName]=onSnapshot(collection(db,colName,uid,"messages"),snap=>{
     let msgs=[];
     snap.forEach(d=>{const m=d.data();msgs.push({...m,time:m.createdAt?.toMillis?m.createdAt.toMillis():0});});
     msgs.sort((a,b)=>a.time-b.time);
-    const box=$("msgs-"+colName);
-    box.innerHTML="";
+    const box=$("msgs-"+colName);box.innerHTML="";
     msgs.forEach(m=>{
-      const isAdmin=m.sender==="admin";
       const div=document.createElement("div");
-      div.className="msg "+(isAdmin?"admin":"user");
-      div.textContent=(isAdmin?"Admin: ":(m.username||name)+": ")+(m.text||"");
+      div.className="msg "+(m.sender==="admin"?"admin":"user");
+      div.textContent=(m.sender==="admin"?"Admin: ":(m.username||name)+": ")+(m.text||"");
       box.appendChild(div);
-    });
-    box.scrollTop=box.scrollHeight;
+    });box.scrollTop=box.scrollHeight;
   });
-
   $("send-"+colName).onclick=async()=>{
-    const text=$("reply-"+colName).value.trim();
-    if(!text)return;
+    const text=$("reply-"+colName).value.trim();if(!text)return;
     $("reply-"+colName).value="";
-    await addDoc(collection(db,colName,uid,"messages"),{
-      text,sender:"admin",username:"Admin",createdAt:serverTimestamp()
-    });
+    await addDoc(collection(db,colName,uid,"messages"),{text,sender:"admin",username:"Admin",createdAt:serverTimestamp()});
     await setDoc(doc(db,colName,uid),{lastMessage:text,updatedAt:serverTimestamp()},{merge:true});
   };
 }
@@ -275,9 +291,8 @@ function loadActivity(){
     items.sort((a,b)=>b.time-a.time);
     $("activityList").innerHTML=items.length?"":"No staff activity yet.";
     items.forEach(a=>{
-      const div=document.createElement("div");
-      div.className="card";
-      div.textContent=`💼 ${a.staffName||"Staff"} • ${a.action||""} • ${a.details||""} • ${a.time?new Date(a.time).toLocaleString():""}`;
+      const div=document.createElement("div");div.className="card";
+      div.textContent=`${a.staffName||"Staff"} - ${a.action||""} - ${a.details||""} - ${a.time?new Date(a.time).toLocaleString():""}`;
       $("activityList").appendChild(div);
     });
   },e=>$("activityList").textContent="Error: "+e.message);
@@ -291,52 +306,52 @@ async function loadSettings(){
 }
 $("saveWelcome").onclick=async()=>{
   await setDoc(doc(db,"settings","dbj"),{welcomeMessage:$("welcomeInput").value.trim()},{merge:true});
-  alert("Welcome updated ✅");
+  alert("Welcome message updated.");
 };
 $("savePopup").onclick=async()=>{
   await setDoc(doc(db,"settings","popup"),{message:$("popupInput").value.trim()},{merge:true});
-  alert("Popup updated ✅");
+  alert("Popup updated.");
 };
 
 $("pImageFile").onchange=e=>{
-  const file=e.target.files[0];
-  if(!file)return;
-  const img=new Image();
-  img.onload=()=>{
+  const file=e.target.files[0];if(!file)return;
+  const image=new Image();
+  image.onload=()=>{
     const canvas=document.createElement("canvas");
-    const scale=Math.min(1,800/img.width);
-    canvas.width=img.width*scale;
-    canvas.height=img.height*scale;
-    canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);
+    const scale=Math.min(1,800/image.width);
+    canvas.width=image.width*scale;canvas.height=image.height*scale;
+    canvas.getContext("2d").drawImage(image,0,0,canvas.width,canvas.height);
     imageData=canvas.toDataURL("image/jpeg",0.72);
-    $("pPreview").src=imageData;
-    $("pPreview").style.display="block";
-  };
-  img.src=URL.createObjectURL(file);
+    $("pPreview").src=imageData;$("pPreview").style.display="block";
+  };image.src=URL.createObjectURL(file);
 };
 
 $("addProduct").onclick=async()=>{
-  if(!$("pName").value.trim())return alert("Put product name");
+  if(!$("pName").value.trim())return alert("Enter product name.");
   await addDoc(collection(db,"products"),{
     name:$("pName").value.trim(),price:Number($("pPrice").value||0),
     image:imageData||$("pImage").value.trim(),category:$("pCategory").value,
     description:$("pDesc").value.trim(),addedBy:"Admin",createdAt:serverTimestamp()
-  });
-  alert("Product added ✅");
+  });alert("Product added.");
 };
 
 function loadProducts(){
   onSnapshot(collection(db,"products"),snap=>{
-    $("productsList").innerHTML="<h2 style='margin-top:25px'>All Products</h2>";
+    $("productsList").innerHTML="<h2 style='margin-top:25px'>All Products ("+snap.size+")</h2>";
     snap.forEach(d=>{
-      const p=d.data(),div=document.createElement("div");
-      div.className="card";
-      div.innerHTML=`<b></b> - $${Number(p.price||0).toFixed(2)}<br>${p.category||""}<br>Added by: ${p.addedBy||"Admin"}<br><br>`;
+      const p=d.data(),div=document.createElement("div");div.className="card";
+      div.innerHTML=`${p.image?`<img src="${p.image}">`:""}<b></b> - $${Number(p.price||0).toFixed(2)}<br>
+      ${p.category||""}<br>Added by: ${p.addedBy||"Admin"}<br>
+      <label>New Price<input type="number" step="0.01" value="${p.price||0}" id="price-${d.id}"></label>`;
       div.querySelector("b").textContent=p.name||"";
-      const btn=document.createElement("button");
-      btn.textContent="Delete";
-      btn.onclick=async()=>{if(confirm("Delete?"))await deleteDoc(doc(db,"products",d.id));};
-      div.appendChild(btn);
+      const update=document.createElement("button");update.textContent="Update Price";
+      update.onclick=async()=>{
+        await updateDoc(doc(db,"products",d.id),{price:Number($("price-"+d.id).value||0)});
+        alert("Price updated.");
+      };
+      const del=document.createElement("button");del.textContent="Delete";
+      del.onclick=async()=>{if(confirm("Delete this product?"))await deleteDoc(doc(db,"products",d.id));};
+      div.appendChild(update);div.appendChild(del);
       $("productsList").appendChild(div);
     });
   });
@@ -346,9 +361,8 @@ function loadOrders(){
   onSnapshot(collection(db,"orders"),snap=>{
     $("ordersList").innerHTML=snap.empty?"No orders yet.":"";
     snap.forEach(d=>{
-      const o=d.data(),div=document.createElement("div");
-      div.className="card";
-      div.textContent=`${o.username||"User"} • ${o.phone||""} • ${o.productName||""} • ${o.currency||"USD"} ${Number(o.amountPaid??o.price??0).toFixed(2)} • ${o.status||""}`;
+      const o=d.data(),div=document.createElement("div");div.className="card";
+      div.textContent=`${o.username||"User"} - ${o.phone||""} - ${o.productName||""} - ${o.currency||"USD"} ${Number(o.amountPaid??o.price??0).toFixed(2)} - Status: ${o.status||"pending"}${o.approvedBy?" - Approved by "+o.approvedBy:""}`;
       $("ordersList").appendChild(div);
     });
   },e=>$("ordersList").textContent="Error: "+e.message);
@@ -358,9 +372,8 @@ function loadSell(){
   onSnapshot(collection(db,"sellRequests"),snap=>{
     $("sellList").innerHTML=snap.empty?"No sell requests yet.":"";
     snap.forEach(d=>{
-      const s=d.data(),div=document.createElement("div");
-      div.className="card";
-      div.textContent=`${s.username||s.name||"User"} • ${s.phone||""} • ${s.productName||s.product||JSON.stringify(s)}`;
+      const s=d.data(),div=document.createElement("div");div.className="card";
+      div.textContent=`${s.username||s.name||"User"} - ${s.phone||""} - ${s.productName||s.product||""}`;
       $("sellList").appendChild(div);
     });
   },e=>$("sellList").textContent="Error: "+e.message);
