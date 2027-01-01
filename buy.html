@@ -25,7 +25,7 @@ main{padding:22px 5% 100px;max-width:1200px;margin:auto}
 .price{color:#e9042e;font-weight:900;font-size:21px}
 .buyBtn{width:100%;margin-top:12px;background:linear-gradient(135deg,#ff1744,#c4001d);color:#fff;border:0;padding:12px;border-radius:25px;font-weight:bold;cursor:pointer}
 .buyBtn:disabled{opacity:.55}
-#status{text-align:center;color:#777;padding:25px;line-height:1.7}
+#status{text-align:center;color:#777;padding:18px}
 .bottom{display:none}
 @media(max-width:850px){
 .grid{grid-template-columns:1fr 1fr;gap:11px}.card img{height:120px}
@@ -43,7 +43,7 @@ main{padding:22px 5% 100px;max-width:1200px;margin:auto}
 
 <div class="hero">
 <h1>🛍️ Buy Products</h1>
-<p>Welcome, <b id="username">...</b>. Choose product, money go deduct from your balance.</p>
+<p>Welcome, <b id="username">...</b>. Choose a product and payment will be deducted from your balance.</p>
 <div class="balances">
 <div>🇺🇸 USD<b id="usd">$0.00</b></div>
 <div>🇪🇺 EUR<b id="eur">€0.00</b></div>
@@ -53,7 +53,7 @@ main{padding:22px 5% 100px;max-width:1200px;margin:auto}
 
 <main>
 <div class="tools">
-<input id="search" placeholder="🔍 Search product...">
+<input id="search" placeholder="🔍 Search products...">
 <select id="category">
 <option value="">All Categories</option>
 <option>Fashion</option><option>Electronics</option><option>Home</option>
@@ -98,9 +98,46 @@ const auth=getAuth(app);
 const db=getFirestore(app);
 const $=id=>document.getElementById(id);
 
-let currentUser=null,myData={},allProducts=[];
+let currentUser=null,myData={},postedProducts=[];
 
-// Product price na USD. EUR/GBP na conversion.
+const img=id=>"https://images.unsplash.com/"+id+"?w=600";
+
+// Ready products. You can update name, price or image anytime.
+const defaultProducts=[
+{id:"d1",name:"Classic Hoodie",price:39.99,category:"Fashion",description:"Comfortable premium hoodie for everyday wear.",image:img("photo-1556821840-3a63f95609a7")},
+{id:"d2",name:"Running Shoes",price:59.99,category:"Fashion",description:"Lightweight and comfortable running shoes.",image:img("photo-1542291026-7eec264c27ff")},
+{id:"d3",name:"Leather Handbag",price:89.99,category:"Fashion",description:"Elegant handbag with spacious compartments.",image:img("photo-1584917865442-de89df76afd3")},
+{id:"d4",name:"Sunglasses",price:24.99,category:"Fashion",description:"Stylish sunglasses with UV protection.",image:img("photo-1572635196237-14b3f281503f")},
+{id:"d5",name:"Denim Jacket",price:69.99,category:"Fashion",description:"Classic denim jacket for all seasons.",image:img("photo-1551537482-f2075a1d41f2")},
+
+{id:"d6",name:"Wireless Headphones",price:79.99,category:"Electronics",description:"Clear sound with long battery life.",image:img("photo-1505740420928-5e560c06d30e")},
+{id:"d7",name:"Smart Watch",price:149.99,category:"Electronics",description:"Fitness tracking, calls and notifications.",image:img("photo-1523275335684-37898b6baf30")},
+{id:"d8",name:"Smartphone",price:499.99,category:"Electronics",description:"Fast performance and a brilliant display.",image:img("photo-1511707171634-5f897ff02aa9")},
+{id:"d9",name:"Laptop",price:799.99,category:"Electronics",description:"Powerful laptop for work and entertainment.",image:img("photo-1496181133206-80ce9b88a853")},
+{id:"d10",name:"Wireless Earbuds",price:49.99,category:"Electronics",description:"Compact earbuds with deep bass.",image:img("photo-1590658268037-6bf12165a8df")},
+
+{id:"d11",name:"Modern Sofa",price:399.99,category:"Home",description:"Comfortable sofa for your living room.",image:img("photo-1555041469-a586c61ea9bc")},
+{id:"d12",name:"Table Lamp",price:34.99,category:"Home",description:"Warm light for your bedroom or office.",image:img("photo-1507473885765-e6ed057f782c")},
+{id:"d13",name:"Kitchen Blender",price:59.99,category:"Home",description:"Powerful blender for smoothies and meals.",image:img("photo-1570222094114-d054a817e56b")},
+{id:"d14",name:"Wall Clock",price:29.99,category:"Home",description:"Modern clock for home decoration.",image:img("photo-1563861826100-9cb868fdbe1c")},
+{id:"d15",name:"Coffee Maker",price:89.99,category:"Home",description:"Fresh coffee at home every morning.",image:img("photo-1517668808822-9ebb02f2a0e6")},
+
+{id:"d16",name:"Luxury Perfume",price:74.99,category:"Beauty",description:"Long-lasting fragrance for day and night.",image:img("photo-1541643600914-78b084683601")},
+{id:"d17",name:"Makeup Set",price:44.99,category:"Beauty",description:"Complete makeup essentials in one set.",image:img("photo-1596462502278-27bfdc403348")},
+{id:"d18",name:"Skincare Set",price:54.99,category:"Beauty",description:"Gentle skincare for healthy glowing skin.",image:img("photo-1556228720-195a672e8a03")},
+{id:"d19",name:"Lipstick Collection",price:19.99,category:"Beauty",description:"Beautiful shades for every occasion.",image:img("photo-1586495777744-4413f21062fa")},
+
+{id:"d20",name:"Basketball",price:29.99,category:"Sports",description:"Durable basketball for indoor and outdoor use.",image:img("photo-1546519638-68e109498ffc")},
+{id:"d21",name:"Dumbbell Set",price:69.99,category:"Sports",description:"Build strength at home or in the gym.",image:img("photo-1638536532686-d610adfc8e5c")},
+{id:"d22",name:"Yoga Mat",price:24.99,category:"Sports",description:"Non-slip mat for yoga and exercise.",image:img("photo-1601925260368-ae2f83cf8b7f")},
+{id:"d23",name:"Bicycle Helmet",price:39.99,category:"Sports",description:"Lightweight helmet for safe cycling.",image:img("photo-1557803175-2358fb1a4c9d")},
+
+{id:"d24",name:"Teddy Bear",price:22.99,category:"Toys",description:"Soft and cuddly teddy bear for children.",image:img("photo-1559454403-b8fb88521f11")},
+{id:"d25",name:"Toy Car Set",price:27.99,category:"Toys",description:"Fun and colorful toy cars for kids.",image:img("photo-1594787318286-3d835c1d207f")},
+{id:"d26",name:"Building Blocks",price:34.99,category:"Toys",description:"Creative building blocks for learning and fun.",image:img("photo-1587654780291-39c9404d746b")},
+{id:"d27",name:"Remote Control Car",price:49.99,category:"Toys",description:"Fast remote control car with rechargeable battery.",image:img("photo-1596461404969-9ae70f2830c1")}
+];
+
 const rates={USD:1,EUR:0.92,GBP:0.79};
 const symbols={USD:"$",EUR:"€",GBP:"£"};
 const fields={USD:"balanceUSD",EUR:"balanceEUR",GBP:"balanceGBP"};
@@ -118,23 +155,25 @@ onAuthStateChanged(auth,user=>{
   });
 
   onSnapshot(collection(db,"products"),snap=>{
-    allProducts=[];
-    snap.forEach(d=>allProducts.push({id:d.id,...d.data()}));
+    postedProducts=[];
+    snap.forEach(d=>postedProducts.push({id:d.id,...d.data()}));
     showProducts();
-  },e=>$("status").textContent="Product error: "+e.message);
+  },e=>{showProducts();});
+  showProducts();
 });
 
 function showProducts(){
   const search=$("search").value.toLowerCase();
   const cat=$("category").value;
   const cur=$("currency").value;
+  const all=[...postedProducts,...defaultProducts];
 
-  const list=allProducts.filter(p=>
+  const list=all.filter(p=>
     (!cat||p.category===cat) &&
     (p.name||"").toLowerCase().includes(search)
   );
 
-  $("status").textContent=list.length?"":"No product yet. Admin or staff never add product.";
+  $("status").textContent=list.length?"":"No products found.";
   $("products").innerHTML="";
 
   list.forEach(p=>{
@@ -142,12 +181,12 @@ function showProducts(){
     const card=document.createElement("div");
     card.className="card";
     card.innerHTML=`
-      <img src="${p.image||'https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=600'}" onerror="this.src='https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=600'">
+      <img src="${p.image||img('photo-1441986300917-64674bd600d8')}" onerror="this.src='${img('photo-1441986300917-64674bd600d8')}'">
       <h3></h3>
       <div class="cat">${p.category||""}</div>
       <p class="desc"></p>
       <div class="price">${symbols[cur]}${amount.toFixed(2)}</div>
-      <button class="buyBtn">Buy Now 🛍️</button>`;
+      <button class="buyBtn">Buy Now</button>`;
     card.querySelector("h3").textContent=p.name||"Product";
     card.querySelector(".desc").textContent=p.description||"";
     card.querySelector(".buyBtn").onclick=e=>buyProduct(p,e.target);
@@ -173,11 +212,11 @@ async function buyProduct(p,btn){
     await runTransaction(db,async transaction=>{
       const userRef=doc(db,"users",currentUser.uid);
       const userSnap=await transaction.get(userRef);
-      if(!userSnap.exists())throw new Error("User account no found");
+      if(!userSnap.exists())throw new Error("Your account was not found.");
 
       const data=userSnap.data();
       const balance=Number(data[field]||0);
-      if(balance<amount)throw new Error("Balance no enough for "+cur);
+      if(balance<amount)throw new Error("Insufficient balance. Please fund your "+cur+" wallet and try again.");
 
       transaction.update(userRef,{[field]:Number((balance-amount).toFixed(2))});
 
@@ -196,12 +235,12 @@ async function buyProduct(p,btn){
       });
     });
 
-    alert("✅ Order successful! Money don deduct from your "+cur+" balance.");
-    btn.textContent="Bought ✅";
+    alert("Order successful. Payment has been deducted from your "+cur+" balance.");
+    btn.textContent="Purchased";
   }catch(e){
-    alert("❌ "+e.message);
+    alert(e.message);
     btn.disabled=false;
-    btn.textContent="Buy Now 🛍️";
+    btn.textContent="Buy Now";
   }
 }
 </script>
