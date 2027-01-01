@@ -135,14 +135,14 @@ onAuthStateChanged(auth,async user=>{
     if(s.exists()) username=s.data().username||"User";
   }catch(e){}
   try{
-    await setDoc(doc(db,"chats",user.uid),{
+    await setDoc(doc(db,"dbjChats",user.uid),{
       uid:user.uid,username:username,updatedAt:serverTimestamp()
     },{merge:true});
     $("status").textContent="Connected ✅";
   }catch(e){
     $("status").textContent="Error: "+e.message;
   }
-  onSnapshot(collection(db,"chats",user.uid,"messages"),snap=>{
+  onSnapshot(collection(db,"dbjChats",user.uid,"messages"),snap=>{
     allMessages=[];
     snap.forEach(d=>{
       const m=d.data();
@@ -167,10 +167,10 @@ $("chatForm").onsubmit=async e=>{
   if(!text||!currentUser)return;
   $("messageInput").value="";
   try{
-    await addDoc(collection(db,"chats",currentUser.uid,"messages"),{
+    await addDoc(collection(db,"dbjChats",currentUser.uid,"messages"),{
       text:text,sender:"user",username:username,createdAt:serverTimestamp()
     });
-    await setDoc(doc(db,"chats",currentUser.uid),{
+    await setDoc(doc(db,"dbjChats",currentUser.uid),{
       username:username,lastMessage:text,updatedAt:serverTimestamp()
     },{merge:true});
     $("status").textContent="Message sent ✅";
