@@ -10,13 +10,16 @@ a{text-decoration:none;color:inherit}
 .logo{font-size:29px;font-weight:900;color:#e9042e;line-height:.9}.logo b{color:#071a3a}
 .logo small{display:block;font-size:8px;letter-spacing:1px;color:#071a3a;margin-top:4px}
 .userbox{background:#fff0f3;border-radius:16px;padding:15px;margin:24px 0}
-.userbox b{color:#e9042e}.userbox p{font-size:13px;color:#555;margin-top:4px;word-break:break-all}
+.userbox b{color:#e9042e;font-size:19px;font-weight:900}
+#sideType{font-weight:900;color:#071a3a;font-size:14px;letter-spacing:.4px;margin-top:6px}
+.userbox p{font-size:13px;color:#555;margin-top:4px;word-break:break-all}
 .sidebar a{display:block;padding:13px 14px;border-radius:12px;font-weight:bold;margin:6px 0}
 .sidebar a.active,.sidebar a:hover{background:linear-gradient(135deg,#ff1744,#c4001d);color:#fff}
 .logout{width:100%;padding:13px;border:0;border-radius:12px;background:#071a3a;color:#fff;font-weight:bold;cursor:pointer;margin-top:14px}
 .main{margin-left:255px;flex:1;padding:26px 4% 40px}
 .top{display:flex;justify-content:space-between;align-items:center;gap:15px}
-.top h1{font-size:30px}.top h1 span{color:#e9042e}.top p{color:#666;margin-top:5px}
+.top h1{font-size:30px}.top h1 span{color:#e9042e;font-weight:900}.top p{color:#666;margin-top:5px}
+#accountBadge{display:inline-block;margin-top:8px;background:#071a3a;color:#fff;padding:7px 14px;border-radius:20px;font-weight:900;font-size:13px;letter-spacing:.5px}
 .icons{font-size:22px;display:flex;gap:18px}
 .balance{margin-top:24px;background:linear-gradient(135deg,#8f0015,#e9042e,#ff4d6d);color:#fff;border-radius:24px;padding:28px;box-shadow:0 20px 40px rgba(217,4,41,.28)}
 .total{font-size:46px;font-weight:900;margin:8px 0 20px}
@@ -26,20 +29,30 @@ a{text-decoration:none;color:inherit}
 .actions{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:20px}
 .action{background:#fff;border:1px solid #ffe0e6;border-radius:20px;padding:24px;box-shadow:0 10px 25px rgba(0,0,0,.06)}
 .action h2{color:#e9042e;margin-bottom:8px}.action p{color:#555;line-height:1.5}
-.btn{display:inline-block;margin-top:16px;background:linear-gradient(135deg,#ff1744,#c4001d);color:#fff;padding:12px 22px;border-radius:25px;font-weight:bold}
+.btn{display:inline-block;margin-top:16px;background:linear-gradient(135deg,#ff1744,#c4001d);color:#fff;padding:12px 22px;border-radius:25px;font-weight:bold;border:0;cursor:pointer}
 .head{display:flex;justify-content:space-between;margin:30px 0 16px}
 .products{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
 .card{background:#fff;border:1px solid #ffe0e6;border-radius:16px;padding:13px;box-shadow:0 10px 24px rgba(0,0,0,.06)}
 .card img{width:100%;height:150px;object-fit:cover;border-radius:12px}
 .card h3{font-size:15px;margin:11px 0 5px}.price{color:#e9042e;font-weight:900;font-size:19px}
 .card button{float:right;background:#e9042e;color:#fff;border:0;width:32px;height:32px;border-radius:50%;font-size:20px;cursor:pointer}
+#staffPanel,#pendingBox{display:none;margin-top:24px;background:#fff;border:2px solid #e9042e;border-radius:22px;padding:24px}
+#staffPanel h2,#pendingBox h2{color:#e9042e;margin-bottom:10px}
+.staffGrid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+.staffBox{border:1px solid #ffe0e6;background:#fffafb;border-radius:16px;padding:17px;line-height:1.6}
+.staffBox h3{color:#e9042e;margin-bottom:10px}
+.staffBox input,.staffBox textarea,.staffBox select{width:100%;padding:11px;border:1px solid #ffd0da;border-radius:11px;margin:5px 0 10px;background:#fff}
+.mini{border-top:1px solid #ffe0e6;padding:10px 0;font-size:14px;word-break:break-word}
+.chatBox{max-height:260px;overflow-y:auto;background:#fff;border:1px solid #ffe0e6;border-radius:14px;padding:12px;margin:10px 0}
+.msg{max-width:82%;padding:9px 12px;border-radius:14px;margin:7px 0;line-height:1.5}
+.me{background:#e9042e;color:#fff;margin-left:auto}.them{background:#fff0f3;margin-right:auto}
 .bottom{display:none}.menu{display:none;border:0;background:#fff0f3;color:#e9042e;padding:10px 13px;border-radius:10px;font-size:20px;cursor:pointer}
 @media(max-width:850px){
 .sidebar{left:-270px;transition:.3s;z-index:50}.sidebar.open{left:0}
 .main{margin-left:0;padding:18px 4% 90px}.menu{display:block}
 .top h1{font-size:23px}.total{font-size:36px}
 .money{grid-template-columns:1fr 1fr 1fr;gap:8px}.money div{padding:11px}.money b{font-size:16px}
-.actions{grid-template-columns:1fr 1fr;gap:10px}.action{padding:17px}.action p{font-size:13px}
+.actions,.staffGrid{grid-template-columns:1fr;gap:10px}.action{padding:17px}.action p{font-size:13px}
 .products{grid-template-columns:1fr 1fr;gap:11px}.card img{height:115px}
 .bottom{display:flex;position:fixed;bottom:0;left:0;right:0;background:#fff;box-shadow:0 -3px 15px #0002;justify-content:space-around;padding:10px;z-index:40;font-size:11px;text-align:center}
 .bottom a:first-child{color:#e9042e;font-weight:bold}
@@ -51,7 +64,7 @@ a{text-decoration:none;color:inherit}
 <div class="userbox"><b id="sideName">Loading...</b><p id="sidePhone"></p><p id="sideType"></p></div>
 
 <a class="active" href="dashboard.html">🏠 Dashboard</a>
-<a href="shop.html">🛍️ Buy Products</a>
+<a href="buy.html">🛍️ Buy Products</a>
 <a href="sell.html">💰 Sell Products</a>
 <a href="DBJ.html">⭐ DBJ</a>
 <a href="orders.html">📦 My Orders</a>
@@ -67,12 +80,13 @@ a{text-decoration:none;color:inherit}
 <div class="top">
 <button class="menu" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
 <div><h1>Welcome back, <span id="username">...</span> 👋</h1>
-<p>Buy and sell with confidence on USA Store.</p></div>
+<p>Buy and sell with confidence on USA Store.</p>
+<span id="accountBadge">LOADING...</span></div>
 <div class="icons"><a href="wishlist.html">♡</a><a href="cart.html">🛒</a><a href="profile.html">👤</a></div>
 </div>
 
 <section class="balance">
-<small>Total Balance</small>
+<small id="balanceLabel">Total Balance</small>
 <div class="total" id="totalBalance">$0.00</div>
 <div class="money">
 <div>🇺🇸 USD<b id="usd">$0.00</b></div>
@@ -81,18 +95,75 @@ a{text-decoration:none;color:inherit}
 </div>
 </section>
 
+<div id="pendingBox">
+<h2>💼 Staff Application Pending</h2>
+<p>Admin never approve your staff account yet. When admin approve you, your dashboard go change to <b>STAFF ACCOUNT</b> and staff control go show here.</p>
+</div>
+
+<section id="staffPanel">
+<h2>💼 Staff Control</h2>
+<p>Welcome staff. You fit control products, sell requests, orders and customer care. DBJ na admin only.</p>
+
+<div class="staffGrid">
+<div class="staffBox">
+<h3>🛍️ Add / Update Buy Product</h3>
+<input id="spName" placeholder="Product name">
+<input id="spPrice" type="number" step="0.01" placeholder="Price in USD">
+<select id="spCategory"><option>Fashion</option><option>Electronics</option><option>Home</option><option>Beauty</option><option>Sports</option><option>Toys</option></select>
+<textarea id="spDesc" placeholder="Product description"></textarea>
+<label><b>📸 Update Product Image from Phone</b></label>
+<input id="spImageFile" type="file" accept="image/*">
+<input id="spImageUrl" placeholder="Or paste image URL / images/shoe1.jpg">
+<img id="spPreview" style="width:100%;max-height:180px;object-fit:cover;border-radius:12px;display:none">
+<button class="btn" id="spSave">Save Product ✅</button>
+</div>
+
+<div class="staffBox">
+<h3>💰 Salary Wallet</h3>
+<p>Your salary and balance go show for top balance box.</p>
+<p><b>USD:</b> <span id="salaryUSD">$0.00</span></p>
+<p><b>EUR:</b> <span id="salaryEUR">€0.00</span></p>
+<p><b>GBP:</b> <span id="salaryGBP">£0.00</span></p>
+<p style="margin-top:10px">Admin go pay your salary enter this wallet. 💵✨</p>
+</div>
+
+<div class="staffBox">
+<h3>💰 Sell Requests</h3>
+<div id="sellList">Loading...</div>
+</div>
+
+<div class="staffBox">
+<h3>📦 Customer Orders</h3>
+<div id="staffOrders">Loading...</div>
+</div>
+
+<div class="staffBox">
+<h3>🎧 Customer Care</h3>
+<div id="careList">Loading...</div>
+<div id="careArea"></div>
+</div>
+
+<div class="staffBox">
+<h3>👑 Chat Admin (Staff Only)</h3>
+<div class="chatBox" id="adminChatBox"></div>
+<textarea id="adminChatInput" rows="2" placeholder="Message admin..."></textarea>
+<button class="btn" id="adminChatSend">Send to Admin</button>
+</div>
+</div>
+</section>
+
 <div class="actions">
-<div class="action"><h2>🛍️ Buying</h2><p>Shop fashion, electronics, shoes, bags and more.</p><a class="btn" href="shop.html">Start Buying</a></div>
+<div class="action"><h2>🛍️ Buying</h2><p>Shop fashion, electronics, shoes, bags and more.</p><a class="btn" href="buy.html">Start Buying</a></div>
 <div class="action"><h2>💰 Selling</h2><p>Add your products and reach more customers.</p><a class="btn" href="sell.html">Start Selling</a></div>
 </div>
 
-<div class="head"><h2>🔥 Popular Products</h2><a href="shop.html">View All →</a></div>
+<div class="head"><h2>🔥 Popular Products</h2><a href="buy.html">View All →</a></div>
 <div class="products" id="products"></div>
 </main>
 
 <nav class="bottom">
 <a href="dashboard.html">⌂<br>Home</a>
-<a href="shop.html">🛍️<br>Buy</a>
+<a href="buy.html">🛍️<br>Buy</a>
 <a href="DBJ.html">⭐<br>DBJ</a>
 <a href="orders.html">📦<br>Orders</a>
 <a href="profile.html">○<br>Account</a>
@@ -107,13 +178,14 @@ const items=[
 document.getElementById("products").innerHTML=items.map(p=>`
 <div class="card"><img src="https://images.unsplash.com/${p[2]}?w=600">
 <h3>${p[0]}</h3><span class="price">${p[1]}</span>
-<button onclick="location.href='shop.html'">+</button></div>`).join("");
+<button onclick="location.href='buy.html'">+</button></div>`).join("");
 </script>
 
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {getFirestore,doc,onSnapshot} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getFirestore,doc,collection,onSnapshot,addDoc,setDoc,serverTimestamp}
+from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig={
   apiKey:"AIzaSyDWQ7Ffbf1_HbaC14phT-18Assz6MuURaw",
@@ -124,40 +196,193 @@ const firebaseConfig={
   appId:"1:1062377938333:web:a07974d3bc38619df02374",
   measurementId:"G-H3JQ8SWBRF"
 };
-
 const app=initializeApp(firebaseConfig);
 const auth=getAuth(app);
 const db=getFirestore(app);
 const $=id=>document.getElementById(id);
+let currentUser=null,myName="User",staffStarted=false,imageData="";
+
+async function logActivity(action,details){
+  try{
+    await addDoc(collection(db,"staffActivity"),{
+      staffId:currentUser.uid,staffName:myName,action,details,
+      createdAt:serverTimestamp()
+    });
+  }catch(e){}
+}
 
 onAuthStateChanged(auth,user=>{
   if(!user){location.href="login.html";return;}
+  currentUser=user;
 
-  // Live update: username and balance go change immediately
   onSnapshot(doc(db,"users",user.uid),snap=>{
     const data=snap.exists()?snap.data():{};
-    const name=data.username||"User";
+    myName=data.username||"User";
+    const isStaff=data.accountType==="staff";
+    const approved=isStaff && data.staffStatus==="approved";
 
-    $("username").textContent=name;
-    $("sideName").textContent=name;
+    $("username").textContent=myName;
+    $("sideName").textContent=myName;
     $("sidePhone").textContent=data.phone||"";
-    $("sideType").textContent=data.accountType==="staff"
-      ?"Staff Account • "+(data.staffStatus||"pending")
-      :"Customer Account";
+    $("sideType").textContent=approved?"💼 STAFF ACCOUNT":
+      isStaff?"💼 STAFF ACCOUNT • "+(data.staffStatus||"pending"):"🛍️ CUSTOMER ACCOUNT";
+    $("accountBadge").textContent=approved?"💼 STAFF ACCOUNT":
+      isStaff?"💼 STAFF • "+String(data.staffStatus||"pending").toUpperCase():"🛍️ CUSTOMER ACCOUNT";
+    $("balanceLabel").textContent=approved?"💰 Salary / Total Balance":"Total Balance";
 
     const usdBal=Number(data.balanceUSD||0);
     const eurBal=Number(data.balanceEUR||0);
     const gbpBal=Number(data.balanceGBP||0);
-
     $("totalBalance").textContent="$"+usdBal.toFixed(2);
     $("usd").textContent="$"+usdBal.toFixed(2);
     $("eur").textContent="€"+eurBal.toFixed(2);
     $("gbp").textContent="£"+gbpBal.toFixed(2);
-  },error=>{
-    $("username").textContent="User";
-    console.error(error);
+    $("salaryUSD").textContent="$"+usdBal.toFixed(2);
+    $("salaryEUR").textContent="€"+eurBal.toFixed(2);
+    $("salaryGBP").textContent="£"+gbpBal.toFixed(2);
+
+    $("staffPanel").style.display=approved?"block":"none";
+    $("pendingBox").style.display=(isStaff&&!approved)?"block":"none";
+
+    if(approved&&!staffStarted){
+      staffStarted=true;
+      startStaff();
+    }
   });
 });
+
+$("spImageFile").onchange=e=>{
+  const file=e.target.files[0];
+  if(!file)return;
+  const img=new Image();
+  img.onload=()=>{
+    const canvas=document.createElement("canvas");
+    const scale=Math.min(1,800/img.width);
+    canvas.width=img.width*scale;
+    canvas.height=img.height*scale;
+    canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);
+    imageData=canvas.toDataURL("image/jpeg",0.72);
+    $("spPreview").src=imageData;
+    $("spPreview").style.display="block";
+  };
+  img.src=URL.createObjectURL(file);
+};
+
+$("spSave").onclick=async()=>{
+  if(!$("spName").value.trim())return alert("Put product name");
+  const image=imageData||$("spImageUrl").value.trim();
+  try{
+    await addDoc(collection(db,"products"),{
+      name:$("spName").value.trim(),
+      price:Number($("spPrice").value||0),
+      category:$("spCategory").value,
+      description:$("spDesc").value.trim(),
+      image:image,
+      addedBy:myName,
+      addedById:currentUser.uid,
+      createdAt:serverTimestamp()
+    });
+    await logActivity("Added product",$("spName").value.trim());
+    alert("Product saved ✅ E go show for Buy Products.");
+  }catch(e){alert("Product no save: "+e.message);}
+};
+
+function startStaff(){
+  onSnapshot(collection(db,"sellRequests"),snap=>{
+    $("sellList").innerHTML=snap.empty?"No sell requests yet.":"";
+    snap.forEach(d=>{
+      const s=d.data(),div=document.createElement("div");
+      div.className="mini";
+      div.textContent=`${s.username||s.name||"User"} • ${s.phone||""} • ${s.productName||s.product||JSON.stringify(s)}`;
+      $("sellList").appendChild(div);
+    });
+  },e=>$("sellList").textContent="Error: "+e.message);
+
+  onSnapshot(collection(db,"orders"),snap=>{
+    $("staffOrders").innerHTML=snap.empty?"No orders yet.":"";
+    snap.forEach(d=>{
+      const o=d.data(),div=document.createElement("div");
+      div.className="mini";
+      div.textContent=`${o.username||"User"} • ${o.phone||""} • ${o.productName||""} • ${o.currency||"USD"} ${Number(o.amountPaid??o.price??0).toFixed(2)} • ${o.status||""}`;
+      $("staffOrders").appendChild(div);
+    });
+  },e=>$("staffOrders").textContent="Error: "+e.message);
+
+  onSnapshot(collection(db,"chats"),snap=>{
+    $("careList").innerHTML=snap.empty?"No customer messages yet.":"";
+    snap.forEach(d=>{
+      const c=d.data(),div=document.createElement("div");
+      div.className="mini";
+      div.innerHTML=`<b></b><br><span></span><br>`;
+      div.querySelector("b").textContent=c.username||"Customer";
+      div.querySelector("span").textContent=c.lastMessage||"";
+      const btn=document.createElement("button");
+      btn.className="btn";btn.textContent="Reply";
+      btn.onclick=()=>openCare(d.id,c.username||"Customer");
+      div.appendChild(btn);
+      $("careList").appendChild(div);
+    });
+  },e=>$("careList").textContent="Error: "+e.message);
+
+  onSnapshot(collection(db,"staffChats",currentUser.uid,"messages"),snap=>{
+    let msgs=[];
+    snap.forEach(d=>{const m=d.data();msgs.push({...m,time:m.createdAt?.toMillis?m.createdAt.toMillis():0});});
+    msgs.sort((a,b)=>a.time-b.time);
+    $("adminChatBox").innerHTML="";
+    msgs.forEach(m=>{
+      const div=document.createElement("div");
+      div.className="msg "+(m.sender==="staff"?"me":"them");
+      div.textContent=(m.sender==="staff"?"You: ":"Admin: ")+(m.text||"");
+      $("adminChatBox").appendChild(div);
+    });
+    $("adminChatBox").scrollTop=$("adminChatBox").scrollHeight;
+  },e=>$("adminChatBox").textContent="Error: "+e.message);
+}
+
+let unsubCare=null;
+function openCare(uid,name){
+  if(unsubCare)unsubCare();
+  $("careArea").innerHTML=`<h3>Chat with ${name}</h3>
+  <div class="chatBox" id="careBox"></div>
+  <textarea id="careInput" rows="2" placeholder="Reply customer..."></textarea>
+  <button class="btn" id="careSend">Send Reply</button>`;
+  unsubCare=onSnapshot(collection(db,"chats",uid,"messages"),snap=>{
+    let msgs=[];
+    snap.forEach(d=>{const m=d.data();msgs.push({...m,time:m.createdAt?.toMillis?m.createdAt.toMillis():0});});
+    msgs.sort((a,b)=>a.time-b.time);
+    $("careBox").innerHTML="";
+    msgs.forEach(m=>{
+      const div=document.createElement("div");
+      div.className="msg "+(m.sender==="admin"?"me":"them");
+      div.textContent=(m.sender==="admin"?"Staff: ":"Customer: ")+(m.text||"");
+      $("careBox").appendChild(div);
+    });
+  });
+  $("careSend").onclick=async()=>{
+    const text=$("careInput").value.trim();
+    if(!text)return;
+    $("careInput").value="";
+    await addDoc(collection(db,"chats",uid,"messages"),{
+      text,sender:"admin",username:myName,staffId:currentUser.uid,createdAt:serverTimestamp()
+    });
+    await setDoc(doc(db,"chats",uid),{lastMessage:text,updatedAt:serverTimestamp()},{merge:true});
+    await logActivity("Replied customer care",name+": "+text);
+  };
+}
+
+$("adminChatSend").onclick=async()=>{
+  const text=$("adminChatInput").value.trim();
+  if(!text)return;
+  $("adminChatInput").value="";
+  try{
+    await setDoc(doc(db,"staffChats",currentUser.uid),{
+      staffId:currentUser.uid,staffName:myName,lastMessage:text,updatedAt:serverTimestamp()
+    },{merge:true});
+    await addDoc(collection(db,"staffChats",currentUser.uid,"messages"),{
+      text,sender:"staff",username:myName,createdAt:serverTimestamp()
+    });
+  }catch(e){alert("Message no save: "+e.message);}
+};
 
 $("logoutBtn").onclick=async()=>{
   await signOut(auth);
