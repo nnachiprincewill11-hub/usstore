@@ -9,8 +9,8 @@ header{background:#fff;padding:16px 5%;box-shadow:0 3px 15px #0001;display:flex;
 .logo{font-size:25px;font-weight:900;color:#e9042e;text-decoration:none}
 .back{color:#e9042e;font-weight:bold;text-decoration:none;background:#fff0f3;padding:9px 15px;border-radius:20px}
 .hero{background:linear-gradient(135deg,#8f0015,#e9042e,#ff4d6d);color:#fff;margin:20px 5% 0;padding:24px;border-radius:22px;text-align:center;box-shadow:0 15px 35px rgba(217,4,41,.28)}
-.hero h1{font-size:32px;font-weight:900;letter-spacing:.3px}
-.online{margin-top:8px;font-size:13px;font-weight:bold;opacity:.95}
+.hero h1{font-size:32px;font-weight:900;letter-spacing:.3px;line-height:1.25}
+.online{margin-top:8px;font-size:13px;font-weight:bold;opacity:.95;line-height:1.6;white-space:pre-line}
 .dot{display:inline-block;width:9px;height:9px;background:#2ee66b;border-radius:50%;margin-right:6px;box-shadow:0 0 0 4px #ffffff33}
 .chat{flex:1;max-width:850px;width:92%;margin:18px auto;background:#fff;border:1px solid #ffe0e6;border-radius:24px;box-shadow:0 15px 40px rgba(217,4,41,.12);display:flex;flex-direction:column;overflow:hidden}
 #messages{flex:1;padding:22px 18px;overflow-y:auto;min-height:380px;max-height:60vh;background:radial-gradient(circle at 15% 10%,#ffe8ed,transparent 32%),radial-gradient(circle at 90% 90%,#ffe8ed,transparent 30%),#fffafb;scroll-behavior:smooth}
@@ -41,8 +41,8 @@ header{background:#fff;padding:16px 5%;box-shadow:0 3px 15px #0001;display:flex;
 </header>
 
 <div class="hero">
-<h1>💬 DBJ Chat</h1>
-<p class="online"><span class="dot"></span>USA Store Staff • Online</p>
+<h1 id="heroTitle">💬 DBJ Chat</h1>
+<p class="online"><span class="dot"></span><span id="heroText">USA Store Staff • Online</span></p>
 </div>
 
 <div class="chat">
@@ -78,6 +78,20 @@ const $=id=>document.getElementById(id);
 let currentUser=null, username="User";
 let allMessages=[];
 
+// ADMIN EDIT BIG RED SIDE - settings/dbj welcomeMessage
+async function loadHero(){
+  try{
+    const snap=await getDoc(doc(db,"settings","dbj"));
+    if(snap.exists()){
+      const d=snap.data();
+      if(d.heroTitle) $("heroTitle").textContent=d.heroTitle;
+      if(d.welcomeMessage) $("heroText").textContent=d.welcomeMessage;
+      else if(d.heroText) $("heroText").textContent=d.heroText;
+    }
+  }catch(e){}
+}
+loadHero();
+
 function formatTime(t){
   if(!t)return "";
   return new Date(t).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"});
@@ -85,37 +99,30 @@ function formatTime(t){
 
 function showMessages(){
   $("messages").innerHTML="";
-
   if(!allMessages.length){
     $("messages").innerHTML=
     `<div class="empty"><div>💬</div><b>Start chatting with our staff</b><br>Send your first message below 👇</div>`;
     return;
   }
-
   allMessages.sort((a,b)=>(a.time||0)-(b.time||0)).forEach(m=>{
     const isAdmin=m.sender==="admin";
     const row=document.createElement("div");
     row.className="row"+(isAdmin?"":" me");
-
     const avatar=document.createElement("div");
     avatar.className="avatar";
     avatar.textContent=isAdmin?"⭐":"😊";
-
     const div=document.createElement("div");
     div.className="msg "+(isAdmin?"admin":"user");
     div.innerHTML=`<div class="name">${isAdmin?"⭐ USA Store Staff":username}</div>`;
     div.append(document.createTextNode(m.text||""));
-
     const time=document.createElement("div");
     time.className="time";
     time.textContent=formatTime(m.time)+(isAdmin?"":" ✓✓");
     div.appendChild(time);
-
     row.appendChild(avatar);
     row.appendChild(div);
     $("messages").appendChild(row);
   });
-
   $("messages").scrollTop=$("messages").scrollHeight;
 }
 showMessages();
@@ -123,31 +130,23 @@ showMessages();
 onAuthStateChanged(auth,async user=>{
   if(!user){location.href="login.html";return;}
   currentUser=user;
-
   try{
     const s=await getDoc(doc(db,"users",user.uid));
     if(s.exists()) username=s.data().username||"User";
   }catch(e){}
-
   try{
     await setDoc(doc(db,"chats",user.uid),{
-      uid:user.uid,
-      username:username,
-      updatedAt:serverTimestamp()
+      uid:user.uid,username:username,updatedAt:serverTimestamp()
     },{merge:true});
     $("status").textContent="Connected ✅";
   }catch(e){
     $("status").textContent="Error: "+e.message;
   }
-
   onSnapshot(collection(db,"chats",user.uid,"messages"),snap=>{
     allMessages=[];
     snap.forEach(d=>{
       const m=d.data();
-      allMessages.push({
-        ...m,
-        time:m.createdAt?.toMillis ? m.createdAt.toMillis() : Date.now()
-      });
+      allMessages.push({...m,time:m.createdAt?.toMillis?m.createdAt.toMillis():Date.now()});
     });
     showMessages();
   },e=>{
@@ -167,21 +166,13 @@ $("chatForm").onsubmit=async e=>{
   const text=$("messageInput").value.trim();
   if(!text||!currentUser)return;
   $("messageInput").value="";
-
   try{
     await addDoc(collection(db,"chats",currentUser.uid,"messages"),{
-      text:text,
-      sender:"user",
-      username:username,
-      createdAt:serverTimestamp()
+      text:text,sender:"user",username:username,createdAt:serverTimestamp()
     });
-
     await setDoc(doc(db,"chats",currentUser.uid),{
-      username:username,
-      lastMessage:text,
-      updatedAt:serverTimestamp()
+      username:username,lastMessage:text,updatedAt:serverTimestamp()
     },{merge:true});
-
     $("status").textContent="Message sent ✅";
   }catch(err){
     $("status").textContent="Message no save: "+err.message;
