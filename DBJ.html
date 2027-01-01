@@ -7,20 +7,32 @@
 body{background:linear-gradient(180deg,#fff,#fff5f7);color:#071a3a;min-height:100vh;display:flex;flex-direction:column}
 header{background:#fff;padding:16px 5%;box-shadow:0 3px 15px #0001;display:flex;justify-content:space-between;align-items:center}
 .logo{font-size:25px;font-weight:900;color:#e9042e;text-decoration:none}
-.back{color:#e9042e;font-weight:bold;text-decoration:none}
-.hero{background:linear-gradient(135deg,#8f0015,#e9042e,#ff4d6d);color:#fff;margin:20px 5% 0;padding:24px;border-radius:22px;text-align:center}
-.hero h1{font-size:30px}.hero p{margin-top:7px;line-height:1.5;font-weight:bold}
-.chat{flex:1;max-width:850px;width:92%;margin:18px auto;background:#fff;border:1px solid #ffe0e6;border-radius:22px;box-shadow:0 10px 30px #0001;display:flex;flex-direction:column;overflow:hidden}
-#messages{flex:1;padding:20px;overflow-y:auto;min-height:380px;max-height:60vh;background:#fffafb}
-.msg{max-width:78%;padding:12px 15px;border-radius:17px;margin:9px 0;line-height:1.5;word-wrap:break-word}
-.user{background:linear-gradient(135deg,#ff1744,#c4001d);color:#fff;margin-left:auto;border-bottom-right-radius:4px}
-.admin{background:#fff0f3;color:#071a3a;margin-right:auto;border-bottom-left-radius:4px}
-.welcomeMsg{background:linear-gradient(135deg,#fff0f3,#ffe0e6);border:1px solid #ffb3c1;font-size:16px}
+.back{color:#e9042e;font-weight:bold;text-decoration:none;background:#fff0f3;padding:9px 15px;border-radius:20px}
+.hero{background:linear-gradient(135deg,#8f0015,#e9042e,#ff4d6d);color:#fff;margin:20px 5% 0;padding:24px;border-radius:22px;text-align:center;box-shadow:0 15px 35px rgba(217,4,41,.28)}
+.hero h1{font-size:32px;font-weight:900;letter-spacing:.3px}
+.online{margin-top:8px;font-size:13px;font-weight:bold;opacity:.95}
+.dot{display:inline-block;width:9px;height:9px;background:#2ee66b;border-radius:50%;margin-right:6px;box-shadow:0 0 0 4px #ffffff33}
+.chat{flex:1;max-width:850px;width:92%;margin:18px auto;background:#fff;border:1px solid #ffe0e6;border-radius:24px;box-shadow:0 15px 40px rgba(217,4,41,.12);display:flex;flex-direction:column;overflow:hidden}
+#messages{flex:1;padding:22px 18px;overflow-y:auto;min-height:380px;max-height:60vh;background:radial-gradient(circle at 15% 10%,#ffe8ed,transparent 32%),radial-gradient(circle at 90% 90%,#ffe8ed,transparent 30%),#fffafb;scroll-behavior:smooth}
+.row{display:flex;gap:9px;margin:11px 0;align-items:flex-end;animation:rise .25s ease}
+.row.me{flex-direction:row-reverse}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.avatar{width:36px;height:36px;min-width:36px;border-radius:50%;display:grid;place-items:center;font-size:17px;background:#fff;border:2px solid #ffd0da;box-shadow:0 5px 14px #0001}
+.row.me .avatar{background:linear-gradient(135deg,#ff1744,#c4001d);border-color:#fff}
+.msg{max-width:76%;padding:12px 15px;border-radius:19px;line-height:1.55;word-wrap:break-word;font-size:15px;box-shadow:0 6px 18px rgba(0,0,0,.06)}
+.user{background:linear-gradient(135deg,#ff1744,#c4001d);color:#fff;border-bottom-right-radius:5px}
+.admin{background:#fff;color:#071a3a;border:1px solid #ffe0e6;border-bottom-left-radius:5px}
 .name{font-size:11px;font-weight:bold;opacity:.75;margin-bottom:4px}
-.form{display:flex;gap:10px;padding:15px;border-top:1px solid #ffe0e6;background:#fff}
-.form textarea{flex:1;border:1px solid #ffd0da;border-radius:16px;padding:13px;resize:none;outline:none;font-size:15px}
-.form button{background:linear-gradient(135deg,#ff1744,#c4001d);color:#fff;border:0;padding:0 24px;border-radius:16px;font-weight:bold;cursor:pointer}
-#status{text-align:center;color:#777;font-size:13px;padding:8px}
+.time{font-size:10px;opacity:.7;margin-top:6px;text-align:right}
+.empty{text-align:center;color:#999;padding:55px 20px;line-height:1.7}
+.empty div{font-size:52px;margin-bottom:10px}
+.form{display:flex;gap:10px;padding:14px;border-top:1px solid #ffe0e6;background:#fff;align-items:flex-end}
+.form textarea{flex:1;border:1px solid #ffd0da;border-radius:22px;padding:14px 16px;resize:none;outline:none;font-size:15px;background:#fffafb;max-height:110px}
+.form textarea:focus{border-color:#e9042e;background:#fff}
+.form button{background:linear-gradient(135deg,#ff1744,#c4001d);color:#fff;border:0;width:52px;height:52px;min-width:52px;border-radius:50%;font-size:21px;cursor:pointer;box-shadow:0 10px 22px rgba(217,4,41,.35)}
+.form button:active{transform:scale(.94)}
+#status{text-align:center;color:#999;font-size:12px;padding:7px;min-height:26px}
+@media(max-width:600px){.msg{max-width:82%}.hero{margin:14px 4% 0;padding:20px}.chat{width:94%;margin:14px auto}}
 </style></head><body>
 
 <header>
@@ -30,15 +42,15 @@ header{background:#fff;padding:16px 5%;box-shadow:0 3px 15px #0001;display:flex;
 
 <div class="hero">
 <h1>💬 DBJ Chat</h1>
-<p id="welcome">Welcome to our Customer to Staff Chat 👋 How can we help you today?</p>
+<p class="online"><span class="dot"></span>USA Store Staff • Online</p>
 </div>
 
 <div class="chat">
 <div id="messages"></div>
 <div id="status">Connecting...</div>
 <form class="form" id="chatForm">
-<textarea id="messageInput" rows="2" placeholder="Type your message to staff..." required></textarea>
-<button type="submit">Send</button>
+<textarea id="messageInput" rows="1" placeholder="Type your message to staff..." required></textarea>
+<button type="submit" title="Send">➤</button>
 </form>
 </div>
 
@@ -64,37 +76,49 @@ const db=getFirestore(app);
 const $=id=>document.getElementById(id);
 
 let currentUser=null, username="User";
-let welcomeText="Welcome to our Customer to Staff Chat 👋 How can we help you today?";
 let allMessages=[];
+
+function formatTime(t){
+  if(!t)return "";
+  return new Date(t).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"});
+}
 
 function showMessages(){
   $("messages").innerHTML="";
 
-  const w=document.createElement("div");
-  w.className="msg admin welcomeMsg";
-  w.innerHTML=`<div class="name">⭐ USA Store Staff</div><b></b>`;
-  w.querySelector("b").textContent=welcomeText;
-  $("messages").appendChild(w);
+  if(!allMessages.length){
+    $("messages").innerHTML=
+    `<div class="empty"><div>💬</div><b>Start chatting with our staff</b><br>Send your first message below 👇</div>`;
+    return;
+  }
 
   allMessages.sort((a,b)=>(a.time||0)-(b.time||0)).forEach(m=>{
+    const isAdmin=m.sender==="admin";
+    const row=document.createElement("div");
+    row.className="row"+(isAdmin?"":" me");
+
+    const avatar=document.createElement("div");
+    avatar.className="avatar";
+    avatar.textContent=isAdmin?"⭐":"😊";
+
     const div=document.createElement("div");
-    div.className="msg "+(m.sender==="admin"?"admin":"user");
-    div.innerHTML=`<div class="name">${m.sender==="admin"?"⭐ USA Store Staff":username}</div>`;
+    div.className="msg "+(isAdmin?"admin":"user");
+    div.innerHTML=`<div class="name">${isAdmin?"⭐ USA Store Staff":username}</div>`;
     div.append(document.createTextNode(m.text||""));
-    $("messages").appendChild(div);
+
+    const time=document.createElement("div");
+    time.className="time";
+    time.textContent=formatTime(m.time)+(isAdmin?"":" ✓✓");
+    div.appendChild(time);
+
+    row.appendChild(avatar);
+    row.appendChild(div);
+    $("messages").appendChild(row);
   });
 
   $("messages").scrollTop=$("messages").scrollHeight;
 }
 showMessages();
-
-onSnapshot(doc(db,"settings","dbj"),snap=>{
-  if(snap.exists() && snap.data().welcomeMessage){
-    welcomeText=snap.data().welcomeMessage;
-    $("welcome").textContent=welcomeText;
-    showMessages();
-  }
-},()=>{});
 
 onAuthStateChanged(auth,async user=>{
   if(!user){location.href="login.html";return;}
@@ -111,7 +135,7 @@ onAuthStateChanged(auth,async user=>{
       username:username,
       updatedAt:serverTimestamp()
     },{merge:true});
-    $("status").textContent="Connected. Staff will reply here. Do not send your password.";
+    $("status").textContent="Connected ✅";
   }catch(e){
     $("status").textContent="Error: "+e.message;
   }
@@ -129,6 +153,13 @@ onAuthStateChanged(auth,async user=>{
   },e=>{
     $("status").textContent="Chat error: "+e.message;
   });
+});
+
+$("messageInput").addEventListener("keydown",e=>{
+  if(e.key==="Enter" && !e.shiftKey){
+    e.preventDefault();
+    $("chatForm").requestSubmit();
+  }
 });
 
 $("chatForm").onsubmit=async e=>{

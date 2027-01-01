@@ -79,6 +79,21 @@ const auth=getAuth(app);
 const db=getFirestore(app);
 const $=id=>document.getElementById(id);
 
+// ADMIN EDIT POPUP MESSAGES - default na your old messages
+let POPUPS={
+  loginSuccessTitle:"Welcome Back! 🎉",
+  loginSuccessMessage:"You have successfully logged in to your USA Store account. Kindly click the button below to access your dashboard.",
+  loginSuccessButton:"Go to Dashboard ✨",
+  loginFailTitle:"Login Unsuccessful ⚠️",
+  loginFailMessage:"Wrong phone number or password. Please check your details and try again.",
+  loginFailButton:"Okay, I Understand"
+};
+
+try{
+  const snap=await getDoc(doc(db,"settings","popups"));
+  if(snap.exists()) POPUPS={...POPUPS,...snap.data()};
+}catch(e){}
+
 $("btn").onclick=async()=>{
  try{
   if(!$("agree").checked)
@@ -101,20 +116,20 @@ $("btn").onclick=async()=>{
   const destination=adminDoc.exists()?"admin.html":"dashboard.html";
 
   showPopup(
-    "Welcome Back! 🎉",
-    "You have successfully logged in to your USA Store account. Kindly click the button below to access your dashboard.",
-    "Go to Dashboard ✨",
+    POPUPS.loginSuccessTitle,
+    POPUPS.loginSuccessMessage,
+    POPUPS.loginSuccessButton,
     destination
   );
 
  }catch(e){
-  let message="Wrong phone number or password. Please check your details and try again.";
+  let message=POPUPS.loginFailMessage;
   if(e.message.includes("Terms")||e.message.includes("enter"))
     message=e.message;
   if(e.code==="permission-denied")
     message="Firestore permission denied. Please publish the Firestore Rules.";
 
-  showPopup("Login Unsuccessful ⚠️",message,"Okay, I Understand",null);
+  showPopup(POPUPS.loginFailTitle,message,POPUPS.loginFailButton,null);
  }
  $("btn").textContent="Login ✨";
 };

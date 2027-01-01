@@ -74,7 +74,7 @@ function showPopup(title,message,buttonText,goTo){
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,createUserWithEmailAndPassword,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {getFirestore,doc,setDoc,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getFirestore,doc,setDoc,getDoc,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig={
   apiKey:"AIzaSyDWQ7Ffbf1_HbaC14phT-18Assz6MuURaw",
@@ -90,6 +90,21 @@ const app=initializeApp(firebaseConfig);
 const auth=getAuth(app);
 const db=getFirestore(app);
 const $=id=>document.getElementById(id);
+
+// ADMIN EDIT POPUP MESSAGES - default na your old messages
+let POPUPS={
+  signupSuccessTitle:"Congratulations! 🎉",
+  signupSuccessMessage:"You have successfully signed up on our platform. Your account has been created successfully. Kindly click the Login button below and log in with your phone number and password to access your dashboard.",
+  signupSuccessButton:"Login Now ✨",
+  signupFailTitle:"Please Check This ⚠️",
+  signupFailMessage:"Sign up was unsuccessful. Please check your details and try again.",
+  signupFailButton:"Okay, I Understand"
+};
+
+try{
+  const snap=await getDoc(doc(db,"settings","popups"));
+  if(snap.exists()) POPUPS={...POPUPS,...snap.data()};
+}catch(e){}
 
 $("btn").onclick=async()=>{
  try{
@@ -120,16 +135,17 @@ $("btn").onclick=async()=>{
   });
 
   await signOut(auth);
-  showPopup("Congratulations! 🎉",
-  "You have successfully signed up on our platform. Your account has been created successfully. Kindly click the Login button below and log in with your phone number and password to access your dashboard.",
-  "Login Now ✨","login.html");
+  showPopup(POPUPS.signupSuccessTitle,POPUPS.signupSuccessMessage,
+  POPUPS.signupSuccessButton,"login.html");
 
  }catch(e){
-  let m=e.message;
+  let m=POPUPS.signupFailMessage;
+  if(e.message.includes("Please")||e.message.includes("Staff")||e.message.includes("password"))
+    m=e.message;
   if(e.code==="auth/email-already-in-use") m="This phone number already has an account. Kindly go to login and access your dashboard.";
   if(e.code==="auth/operation-not-allowed") m="Email/Password sign up is not enabled. Go to Firebase Authentication, Sign-in method, and enable Email/Password.";
   if(e.code==="permission-denied") m="Firestore permission denied. Publish the Firestore Rules I gave you.";
-  showPopup("Please Check This ⚠️",m,"Okay, I Understand",null);
+  showPopup(POPUPS.signupFailTitle,m,POPUPS.signupFailButton,null);
  }
  $("btn").textContent="Sign Up ✨";
 };

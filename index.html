@@ -129,15 +129,53 @@ document.getElementById('cats').innerHTML=cats.map(c=>`<a class="cat" href="shop
 const items=[["-30%","Men's Running Shoes","$59.99","$89.99","photo-1542291026-7eec264c27ff"],["BEST SELLER","Wireless Headphones","$79.99","$129.99","photo-1505740420928-5e560c06d30e"],["","Smart Watch Series 9","$149.99","","photo-1523275335684-37898b6baf30"],["NEW","Classic American Hoodie","$39.99","$54.99","photo-1556821840-3a63f95609a7"]];
 document.getElementById('products').innerHTML=items.map(p=>`<div class="card">${p[0]?`<span class="tag">${p[0]}</span>`:''}<img src="https://images.unsplash.com/${p[4]}?w=600"><h3>${p[1]}</h3><div class="stars">★★★★★</div><span class="price">${p[2]}</span> <span class="old">${p[3]}</span><button class="plus" onclick="alert('Added to cart')">+</button></div>`).join('');
 
-window.addEventListener('load',()=>{
- let s=DEFAULT_POPUP;
- try{s={...DEFAULT_POPUP,...JSON.parse(localStorage.getItem('usaStorePopup')||'{}')}}catch(e){}
- if(!s.enabled)return;
- popIcon.textContent=s.icon;popTitle.textContent=s.title;popMessage.textContent=s.message;popButton.textContent=s.buttonText;
+function showWelcomePopup(s){
+ if(s.enabled===false)return;
+ popIcon.textContent=s.icon||DEFAULT_POPUP.icon;
+ popTitle.textContent=s.title||DEFAULT_POPUP.title;
+ popMessage.textContent=s.message||DEFAULT_POPUP.message;
+ popButton.textContent=s.buttonText||DEFAULT_POPUP.buttonText;
  setTimeout(()=>{popup.style.display='grid';
   const colors=['#e9042e','#ffd60a','#071a3a','#ff8fa3'];
   for(let i=0;i<45;i++){let c=document.createElement('i');c.className='confetti';c.style.left=Math.random()*100+'%';c.style.background=colors[i%4];c.style.animationDelay=Math.random()*.5+'s';popbox.appendChild(c);}
- },s.delay);
-});
+ },s.delay||600);
+}
 function closePopup(){popup.style.display='none'}
-</script></body></html>
+</script>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getFirestore,doc,getDoc}
+from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig={
+  apiKey:"AIzaSyDWQ7Ffbf1_HbaC14phT-18Assz6MuURaw",
+  authDomain:"usstore-287f9.firebaseapp.com",
+  projectId:"usstore-287f9",
+  storageBucket:"usstore-287f9.firebasestorage.app",
+  messagingSenderId:"1062377938333",
+  appId:"1:1062377938333:web:a07974d3bc38619df02374",
+  measurementId:"G-H3JQ8SWBRF"
+};
+
+try{
+  const app=initializeApp(firebaseConfig);
+  const db=getFirestore(app);
+  const snap=await getDoc(doc(db,"settings","popups"));
+  if(snap.exists()){
+    const d=snap.data();
+    showWelcomePopup({
+      enabled:d.welcomeEnabled,
+      icon:d.welcomeIcon,
+      title:d.welcomeTitle,
+      message:d.welcomeMessage,
+      buttonText:d.welcomeButton
+    });
+  }else{
+    showWelcomePopup(DEFAULT_POPUP);
+  }
+}catch(e){
+  showWelcomePopup(DEFAULT_POPUP);
+}
+</script>
+</body></html>
