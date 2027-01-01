@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Buy Products - USA Store</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:linear-gradient(180deg,#fff,#fff5f7);color:#071a3a}
+header{background:#fff;padding:16px 5%;display:flex;justify-content:space-between;align-items:center;box-shadow:0 3px 15px #0001;position:sticky;top:0;z-index:10}
+.logo{font-size:25px;font-weight:900;color:#e9042e;text-decoration:none}
+.back{color:#e9042e;font-weight:bold;text-decoration:none;background:#fff0f3;padding:9px 15px;border-radius:20px}
+.hero{background:linear-gradient(135deg,#8f0015,#e9042e,#ff4d6d);color:#fff;margin:20px 5% 0;padding:26px;border-radius:24px;box-shadow:0 18px 38px rgba(217,4,41,.28)}
+.hero h1{font-size:32px;font-weight:900}
+.balances{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:18px}
+.balances div{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);padding:14px;border-radius:16px}
+.balances b{font-size:21px;display:block;margin-top:4px}
+main{padding:22px 5% 100px;max-width:1200px;margin:auto}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+.tools input,.tools select{flex:1;min-width:160px;padding:13px;border:1px solid #ffd0da;border-radius:14px;background:#fff}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.card{background:#fff;border:1px solid #ffe0e6;border-radius:18px;padding:13px;box-shadow:0 10px 25px rgba(0,0,0,.06)}
+.card img{width:100%;height:165px;object-fit:cover;border-radius:13px;background:#fff0f3}
+.card h3{margin:11px 0 5px;font-size:16px}
+.cat{color:#888;font-size:12px;font-weight:bold}
+.desc{color:#555;font-size:13px;line-height:1.5;margin:7px 0;min-height:38px}
+.price{color:#e9042e;font-weight:900;font-size:21px}
+.buyBtn{width:100%;margin-top:12px;background:linear-gradient(135deg,#ff1744,#c4001d);color:#fff;border:0;padding:12px;border-radius:25px;font-weight:bold;cursor:pointer}
+.buyBtn:disabled{opacity:.55}
+#status{text-align:center;color:#777;padding:25px;line-height:1.7}
+.bottom{display:none}
+@media(max-width:850px){
+.grid{grid-template-columns:1fr 1fr;gap:11px}.card img{height:120px}
+.balances{gap:8px}.balances div{padding:10px}.balances b{font-size:16px}
+.hero h1{font-size:25px}
+.bottom{display:flex;position:fixed;bottom:0;left:0;right:0;background:#fff;box-shadow:0 -3px 15px #0002;justify-content:space-around;padding:10px;z-index:20;font-size:11px;text-align:center}
+.bottom a{text-decoration:none;color:#071a3a}.bottom a:nth-child(2){color:#e9042e;font-weight:bold}
+}
+</style></head><body>
+
+<header>
+<a class="logo" href="dashboard.html">🇺🇸 USA STORE</a>
+<a class="back" href="dashboard.html">← Dashboard</a>
+</header>
+
+<div class="hero">
+<h1>🛍️ Buy Products</h1>
+<p>Welcome, <b id="username">...</b>. Choose product, money go deduct from your balance.</p>
+<div class="balances">
+<div>🇺🇸 USD<b id="usd">$0.00</b></div>
+<div>🇪🇺 EUR<b id="eur">€0.00</b></div>
+<div>🇬🇧 GBP<b id="gbp">£0.00</b></div>
+</div>
+</div>
+
+<main>
+<div class="tools">
+<input id="search" placeholder="🔍 Search product...">
+<select id="category">
+<option value="">All Categories</option>
+<option>Fashion</option><option>Electronics</option><option>Home</option>
+<option>Beauty</option><option>Sports</option><option>Toys</option>
+</select>
+<select id="currency">
+<option value="USD">Pay with USD $</option>
+<option value="EUR">Pay with EUR €</option>
+<option value="GBP">Pay with GBP £</option>
+</select>
+</div>
+
+<div id="status">Loading products...</div>
+<div class="grid" id="products"></div>
+</main>
+
+<nav class="bottom">
+<a href="dashboard.html">⌂<br>Home</a>
+<a href="buy.html">🛍️<br>Buy</a>
+<a href="DBJ.html">⭐<br>DBJ</a>
+<a href="orders.html">📦<br>Orders</a>
+<a href="profile.html">○<br>Account</a>
+</nav>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,doc,collection,onSnapshot,runTransaction,serverTimestamp}
+from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig={
+  apiKey:"AIzaSyDWQ7Ffbf1_HbaC14phT-18Assz6MuURaw",
+  authDomain:"usstore-287f9.firebaseapp.com",
+  projectId:"usstore-287f9",
+  storageBucket:"usstore-287f9.firebasestorage.app",
+  messagingSenderId:"1062377938333",
+  appId:"1:1062377938333:web:a07974d3bc38619df02374",
+  measurementId:"G-H3JQ8SWBRF"
+};
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+const db=getFirestore(app);
+const $=id=>document.getElementById(id);
+
+let currentUser=null,myData={},allProducts=[];
+
+// Product price na USD. EUR/GBP na conversion.
+const rates={USD:1,EUR:0.92,GBP:0.79};
+const symbols={USD:"$",EUR:"€",GBP:"£"};
+const fields={USD:"balanceUSD",EUR:"balanceEUR",GBP:"balanceGBP"};
+
+onAuthStateChanged(auth,user=>{
+  if(!user){location.href="login.html";return;}
+  currentUser=user;
+
+  onSnapshot(doc(db,"users",user.uid),snap=>{
+    myData=snap.exists()?snap.data():{};
+    $("username").textContent=myData.username||"User";
+    $("usd").textContent="$"+Number(myData.balanceUSD||0).toFixed(2);
+    $("eur").textContent="€"+Number(myData.balanceEUR||0).toFixed(2);
+    $("gbp").textContent="£"+Number(myData.balanceGBP||0).toFixed(2);
+  });
+
+  onSnapshot(collection(db,"products"),snap=>{
+    allProducts=[];
+    snap.forEach(d=>allProducts.push({id:d.id,...d.data()}));
+    showProducts();
+  },e=>$("status").textContent="Product error: "+e.message);
+});
+
+function showProducts(){
+  const search=$("search").value.toLowerCase();
+  const cat=$("category").value;
+  const cur=$("currency").value;
+
+  const list=allProducts.filter(p=>
+    (!cat||p.category===cat) &&
+    (p.name||"").toLowerCase().includes(search)
+  );
+
+  $("status").textContent=list.length?"":"No product yet. Admin or staff never add product.";
+  $("products").innerHTML="";
+
+  list.forEach(p=>{
+    const amount=Number(p.price||0)*rates[cur];
+    const card=document.createElement("div");
+    card.className="card";
+    card.innerHTML=`
+      <img src="${p.image||'https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=600'}" onerror="this.src='https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=600'">
+      <h3></h3>
+      <div class="cat">${p.category||""}</div>
+      <p class="desc"></p>
+      <div class="price">${symbols[cur]}${amount.toFixed(2)}</div>
+      <button class="buyBtn">Buy Now 🛍️</button>`;
+    card.querySelector("h3").textContent=p.name||"Product";
+    card.querySelector(".desc").textContent=p.description||"";
+    card.querySelector(".buyBtn").onclick=e=>buyProduct(p,e.target);
+    $("products").appendChild(card);
+  });
+}
+
+$("search").oninput=showProducts;
+$("category").onchange=showProducts;
+$("currency").onchange=showProducts;
+
+async function buyProduct(p,btn){
+  const cur=$("currency").value;
+  const amount=Number((Number(p.price||0)*rates[cur]).toFixed(2));
+  const field=fields[cur];
+
+  if(!confirm(`Buy ${p.name} for ${symbols[cur]}${amount.toFixed(2)}?`))return;
+
+  btn.disabled=true;
+  btn.textContent="Processing...";
+
+  try{
+    await runTransaction(db,async transaction=>{
+      const userRef=doc(db,"users",currentUser.uid);
+      const userSnap=await transaction.get(userRef);
+      if(!userSnap.exists())throw new Error("User account no found");
+
+      const data=userSnap.data();
+      const balance=Number(data[field]||0);
+      if(balance<amount)throw new Error("Balance no enough for "+cur);
+
+      transaction.update(userRef,{[field]:Number((balance-amount).toFixed(2))});
+
+      const orderRef=doc(collection(db,"orders"));
+      transaction.set(orderRef,{
+        userId:currentUser.uid,
+        username:data.username||"User",
+        phone:data.phone||"",
+        productId:p.id,
+        productName:p.name||"",
+        priceUSD:Number(p.price||0),
+        currency:cur,
+        amountPaid:amount,
+        status:"pending",
+        createdAt:serverTimestamp()
+      });
+    });
+
+    alert("✅ Order successful! Money don deduct from your "+cur+" balance.");
+    btn.textContent="Bought ✅";
+  }catch(e){
+    alert("❌ "+e.message);
+    btn.disabled=false;
+    btn.textContent="Buy Now 🛍️";
+  }
+}
+</script>
+</body></html>
