@@ -1,42 +1,149 @@
-<!DOCTYPE html><html><head><meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>Contact - USA Store</title>
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Customer Service - USA Store</title>
 <style>
-body{font-family:Arial;margin:0;background:#fff7f8}header{background:#fff;padding:16px 5%}
-.logo{font-size:26px;font-weight:900;color:#e9042e;text-decoration:none}
-main{max-width:600px;margin:auto;padding:30px 5%}h1{color:#e9042e}
-input,textarea{width:100%;padding:14px;margin:8px 0;border:1px solid #ffd6de;border-radius:12px;box-sizing:border-box}
-button{width:100%;padding:15px;border:0;border-radius:26px;background:#e9042e;color:#fff;font-weight:bold;cursor:pointer}
-#popup{position:fixed;inset:0;background:rgba(0,0,0,.65);display:none;place-items:center;z-index:100;padding:20px}
-.popbox{background:#fff;max-width:430px;width:100%;text-align:center;padding:34px 26px;border-radius:26px}
-.popbox h2{color:#e9042e}.popbox p{line-height:1.6;color:#444}
-.popbox a{display:block;margin:11px 0;padding:14px;border-radius:26px;text-decoration:none;font-weight:bold}
-.loginBtn{background:linear-gradient(135deg,#ff1744,#c4001d);color:#fff}
-.signupBtn{border:2px solid #e9042e;color:#e9042e}
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:linear-gradient(180deg,#fff,#fff5f7);color:#071a3a}
+header{background:#fff;padding:16px 5%;display:flex;justify-content:space-between;align-items:center;box-shadow:0 3px 15px #0001}
+.logo{font-size:25px;font-weight:900;color:#e9042e;text-decoration:none}
+.back{color:#e9042e;font-weight:bold;text-decoration:none;background:#fff0f3;padding:9px 15px;border-radius:20px}
+.hero{background:linear-gradient(135deg,#8f0015,#e9042e,#ff4d6d);color:#fff;margin:20px 5% 0;padding:26px;border-radius:24px}
+.hero h1{font-size:31px}
+.online{display:inline-block;background:#fff;color:#07883b;padding:7px 14px;border-radius:20px;font-weight:900;margin-top:12px}
+main{padding:20px 5% 105px;max-width:900px;margin:auto}
+#msg{display:none;background:#fff0f3;border:2px solid #e9042e;color:#e9042e;font-weight:bold;text-align:center;padding:14px;border-radius:15px;margin-bottom:14px}
+.chat{background:#fff;border:1px solid #ffe0e6;border-radius:20px;padding:18px;min-height:430px;max-height:62vh;overflow-y:auto;box-shadow:0 10px 25px #0001}
+.welcome{background:#fff0f3;border-radius:16px;padding:16px;line-height:1.7;margin-bottom:15px}
+.bubble{max-width:82%;padding:13px 15px;border-radius:18px;margin:10px 0;line-height:1.55;word-break:break-word}
+.me{background:linear-gradient(135deg,#ff1744,#c4001d);color:#fff;margin-left:auto;border-bottom-right-radius:5px}
+.them{background:#f1f4f8;color:#071a3a;border-bottom-left-radius:5px}
+.name{font-size:12px;font-weight:900;margin-bottom:5px}
+.me .name{color:#ffdce3}.them .name{color:#e9042e}
+.time{font-size:11px;opacity:.75;margin-top:6px;text-align:right}
+.sendbox{display:flex;gap:10px;margin-top:15px}
+input{flex:1;padding:15px;border:1px solid #ddd;border-radius:25px;font-size:16px}
+button{padding:14px 23px;border:0;border-radius:25px;background:linear-gradient(135deg,#ff1744,#c4001d);color:#fff;font-weight:900;cursor:pointer}
+.quick{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}
+.quick button{background:#fff;color:#e9042e;border:1px solid #ffc2ce;padding:9px 13px;font-size:13px}
+.bottom{display:none}
+@media(max-width:850px){
+.bottom{display:flex;position:fixed;bottom:0;left:0;right:0;background:#fff;box-shadow:0 -3px 15px #0002;justify-content:space-around;padding:10px;font-size:11px;text-align:center}
+.bottom a{text-decoration:none;color:#071a3a}}
 </style></head><body>
-<header><a class="logo" href="index.html">🇺🇸 USA STORE</a></header>
 
-<div id="popup"><div class="popbox">
-<div style="font-size:58px">🔐🎧</div>
-<h2>Login Required</h2>
-<p>Please log in to your account or sign up before contacting our customer service team.</p>
-<a class="loginBtn" href="login.html">Login to My Account</a>
-<a class="signupBtn" href="signup.html">Create New Account</a>
-<a href="index.html">Back to Home</a>
-</div></div>
+<header>
+<a class="logo" href="dashboard.html">🇺🇸 USA STORE</a>
+<a class="back" href="dashboard.html">← Dashboard</a>
+</header>
 
-<main><h1>🎧 Contact Us</h1>
-<input id="name" placeholder="Your name">
-<input id="email" placeholder="Your email">
-<textarea id="message" rows="5" placeholder="How can we help you?"></textarea>
-<button onclick="alert('Thank you! Your message has been received.')">Send Message</button>
+<div class="hero">
+<h1>🎧 Customer Service</h1>
+<p>Welcome, <b id="username">...</b>. Chat with our staff or admin here.</p>
+<span class="online">● Support Available</span>
+</div>
+
+<main>
+<div id="msg"></div>
+
+<div class="chat" id="chatBox">
+<div class="welcome">
+<b>👋 Hello!</b><br>
+How can we help you today? Ask about wallet, orders, selling, buying or your account.
+</div>
+<div id="messages"></div>
+</div>
+
+<div class="quick">
+<button data-text="Hello, I need help with my wallet.">👛 Wallet Help</button>
+<button data-text="Hello, I need help with my order.">📦 Order Help</button>
+<button data-text="Hello, I want to sell a product.">💰 Sell Help</button>
+<button data-text="Hello, I have a problem with my account.">👤 Account Help</button>
+</div>
+
+<div class="sendbox">
+<input id="messageInput" placeholder="Type your message...">
+<button id="sendBtn">Send ➤</button>
+</div>
 </main>
+
+<nav class="bottom">
+<a href="dashboard.html">⌂<br>Home</a><a href="buy.html">🛍️<br>Buy</a>
+<a href="DBJ.html">⭐<br>DBJ</a><a href="orders.html">📦<br>Orders</a>
+<a href="profile.html">○<br>Account</a>
+</nav>
 
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,doc,collection,addDoc,setDoc,onSnapshot,query,orderBy,serverTimestamp}
+from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
 const firebaseConfig={apiKey:"AIzaSyDWQ7Ffbf1_HbaC14phT-18Assz6MuURaw",authDomain:"usstore-287f9.firebaseapp.com",projectId:"usstore-287f9",storageBucket:"usstore-287f9.firebasestorage.app",messagingSenderId:"1062377938333",appId:"1:1062377938333:web:a07974d3bc38619df02374",measurementId:"G-H3JQ8SWBRF"};
-const auth=getAuth(initializeApp(firebaseConfig));
+const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id);
+
+let currentUser=null,currentName="User";
+function showMsg(t){$("msg").textContent=t;$("msg").style.display="block";}
+
 onAuthStateChanged(auth,user=>{
-  document.getElementById("popup").style.display=user?"none":"grid";
+ if(!user){location.href="login.html";return;}
+ currentUser=user;
+
+ onSnapshot(doc(db,"users",user.uid),snap=>{
+  if(snap.exists()){
+   currentName=snap.data().username||"User";
+   $("username").textContent=currentName;
+  }
+ });
+
+ const q=query(collection(db,"chats",user.uid,"messages"),orderBy("createdAt","asc"));
+ onSnapshot(q,snap=>{
+  $("messages").innerHTML="";
+  snap.forEach(d=>{
+   const m=d.data(),mine=m.senderId===user.uid;
+   const div=document.createElement("div");
+   div.className="bubble "+(mine?"me":"them");
+
+   let sender;
+   if(mine) sender="You";
+   else if(m.senderRole==="admin") sender=(m.senderName||"Admin")+" • Admin";
+   else if(m.senderRole==="staff") sender=(m.senderName||"Staff")+" • Staff";
+   else sender=m.senderName||"Customer Service";
+
+   const time=m.createdAt?.toDate?m.createdAt.toDate().toLocaleString():"Sending...";
+   div.innerHTML=`<div class="name"></div><div class="text"></div><div class="time"></div>`;
+   div.querySelector(".name").textContent=sender;
+   div.querySelector(".text").textContent=m.text||"";
+   div.querySelector(".time").textContent=time;
+   $("messages").appendChild(div);
+  });
+  $("chatBox").scrollTop=$("chatBox").scrollHeight;
+ },e=>showMsg("Could not load chat: "+e.message));
+});
+
+async function sendMessage(){
+ const text=$("messageInput").value.trim();
+ if(!text||!currentUser)return;
+ $("sendBtn").disabled=true;
+ try{
+  await setDoc(doc(db,"chats",currentUser.uid),{
+   userId:currentUser.uid,username:currentName,
+   email:currentUser.email||"",lastMessage:text,
+   lastSender:"customer",updatedAt:serverTimestamp()
+  },{merge:true});
+
+  await addDoc(collection(db,"chats",currentUser.uid,"messages"),{
+   text,senderId:currentUser.uid,senderName:currentName,
+   senderRole:"customer",createdAt:serverTimestamp()
+  });
+  $("messageInput").value="";
+ }catch(e){showMsg("❌ Message not sent: "+e.message);}
+ $("sendBtn").disabled=false;
+}
+
+$("sendBtn").onclick=sendMessage;
+$("messageInput").addEventListener("keydown",e=>{if(e.key==="Enter")sendMessage();});
+document.querySelectorAll(".quick button").forEach(b=>{
+ b.onclick=()=>{$("messageInput").value=b.dataset.text;$("messageInput").focus();};
 });
 </script></body></html>

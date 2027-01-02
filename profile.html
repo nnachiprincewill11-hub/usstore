@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Profile - USA Store</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:linear-gradient(180deg,#fff,#fff5f7);color:#071a3a}
+header{background:#fff;padding:16px 5%;display:flex;justify-content:space-between;align-items:center;box-shadow:0 3px 15px #0001}
+.logo{font-size:25px;font-weight:900;color:#e9042e;text-decoration:none}
+.back{color:#e9042e;font-weight:bold;text-decoration:none;background:#fff0f3;padding:9px 15px;border-radius:20px}
+.hero{background:linear-gradient(135deg,#8f0015,#e9042e,#ff4d6d);color:#fff;margin:20px 5% 0;padding:28px;border-radius:24px;text-align:center}
+.avatar{width:92px;height:92px;margin:auto;background:#fff;color:#e9042e;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:42px;font-weight:900}
+.hero h1{margin-top:13px;font-size:30px}
+.badge{display:inline-block;margin-top:9px;background:#071a3a;color:#fff;padding:7px 16px;border-radius:20px;font-weight:900;font-size:13px}
+.flag{font-size:34px;margin-top:10px}
+main{padding:22px 5% 100px;max-width:850px;margin:auto}
+.card{background:#fff;border:1px solid #ffe0e6;border-radius:20px;padding:22px;margin:16px 0;line-height:1.8;box-shadow:0 10px 25px #0001}
+.card h2{color:#e9042e;margin-bottom:10px}
+.row{display:flex;justify-content:space-between;gap:15px;border-top:1px solid #ffe0e6;padding:11px 0;word-break:break-word}
+.row b{color:#e9042e;text-align:right}
+.money{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.money div{background:#fff0f3;border-radius:15px;padding:16px;text-align:center}
+.money b{display:block;font-size:21px;color:#e9042e;margin-top:4px}
+label{font-weight:bold}
+input,select{width:100%;padding:14px;margin:8px 0 14px;border:1px solid #ddd;border-radius:13px;font-size:16px;background:#fff}
+button{width:100%;padding:15px;border:0;border-radius:25px;background:linear-gradient(135deg,#ff1744,#c4001d);color:#fff;font-weight:900;font-size:16px;cursor:pointer}
+.logout{background:#071a3a;margin-top:12px}
+#msg{display:none;background:#fff0f3;border:2px solid #e9042e;color:#e9042e;font-weight:bold;text-align:center;padding:14px;border-radius:15px;margin-bottom:14px}
+.bottom{display:none}
+@media(max-width:850px){.money{grid-template-columns:1fr}
+.bottom{display:flex;position:fixed;bottom:0;left:0;right:0;background:#fff;box-shadow:0 -3px 15px #0002;justify-content:space-around;padding:10px;font-size:11px;text-align:center}
+.bottom a{text-decoration:none;color:#071a3a}}
+</style></head><body>
+
+<header>
+<a class="logo" href="dashboard.html">🇺🇸 USA STORE</a>
+<a class="back" href="dashboard.html">← Dashboard</a>
+</header>
+
+<div class="hero">
+<div class="avatar" id="avatar">U</div>
+<h1 id="username">Loading...</h1>
+<div class="flag" id="countryFlag">🌍</div>
+<p id="countryName">Country</p>
+<span class="badge" id="accountBadge">LOADING...</span>
+</div>
+
+<main>
+<div id="msg"></div>
+
+<section class="card">
+<h2>👤 Account Information</h2>
+<div class="row"><span>Username</span><b id="infoUsername">...</b></div>
+<div class="row"><span>Email</span><b id="infoEmail">...</b></div>
+<div class="row"><span>Phone</span><b id="infoPhone">...</b></div>
+<div class="row"><span>Country</span><b id="infoCountry">...</b></div>
+<div class="row"><span>Account Type</span><b id="infoType">...</b></div>
+<div class="row" id="staffRow" style="display:none"><span>Staff Status</span><b id="infoStaff">...</b></div>
+</section>
+
+<section class="card">
+<h2>👛 Wallet Balance</h2>
+<div class="money">
+<div>🇺🇸 USD<b id="usd">$0.00</b></div>
+<div>🇪🇺 EUR<b id="eur">€0.00</b></div>
+<div>🇬🇧 GBP<b id="gbp">£0.00</b></div>
+</div>
+</section>
+
+<section class="card">
+<h2>✏️ Edit Profile</h2>
+<label>Phone Number</label>
+<input id="phoneInput" placeholder="Enter phone number">
+<label>Country</label>
+<select id="countryInput"></select>
+<button id="saveBtn">Save Profile</button>
+<button class="logout" id="logoutBtn">Logout</button>
+</section>
+</main>
+
+<nav class="bottom">
+<a href="dashboard.html">⌂<br>Home</a><a href="buy.html">🛍️<br>Buy</a>
+<a href="DBJ.html">⭐<br>DBJ</a><a href="orders.html">📦<br>Orders</a>
+<a href="profile.html">○<br>Account</a>
+</nav>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,doc,onSnapshot,updateDoc}
+from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig={apiKey:"AIzaSyDWQ7Ffbf1_HbaC14phT-18Assz6MuURaw",authDomain:"usstore-287f9.firebaseapp.com",projectId:"usstore-287f9",storageBucket:"usstore-287f9.firebasestorage.app",messagingSenderId:"1062377938333",appId:"1:1062377938333:web:a07974d3bc38619df02374",measurementId:"G-H3JQ8SWBRF"};
+const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id);
+
+const countries=["United States","🇺🇸"],["United Kingdom","🇬🇧"],["Ghana","🇬🇭"],
+["Kenya","🇰🇪"],["South Africa","🇿🇦"],["Cameroon","🇨🇲"],["Canada","🇨🇦"],
+["Germany","🇩🇪"],["France","🇫🇷"],["Spain","🇪🇸"],["Italy","🇮🇹"],
+["Netherlands","🇳🇱"],["Ireland","🇮🇪"],["Australia","🇦🇺"],["India","🇮🇳"],
+["Pakistan","🇵🇰"],["Bangladesh","🇧🇩"],["China","🇨🇳"],["Japan","🇯🇵"],
+["Brazil","🇧🇷"],["Mexico","🇲🇽"],["Egypt","🇪🇬"],["Morocco","🇲🇦"],
+["Ethiopia","🇪🇹"],["Uganda","🇺🇬"],["Tanzania","🇹🇿"],["Zambia","🇿🇲"],
+["Zimbabwe","🇿🇼"],["Angola","🇦🇴"],["Senegal","🇸🇳"],["Ivory Coast","🇨🇮"],
+["Liberia","🇱🇷"],["Sierra Leone","🇸🇱"],["Togo","🇹🇬"],["Benin","🇧🇯"],
+["Niger","🇳🇪"],["Mali","🇲🇱"],["Rwanda","🇷🇼"],["Botswana","🇧🇼"],
+["Namibia","🇳🇦"],["Mozambique","🇲🇿"],["Madagascar","🇲🇬"],["Sudan","🇸🇩"],
+["Algeria","🇩🇿"],["Tunisia","🇹🇳"],["Libya","🇱🇾"],["Turkey","🇹🇷"],
+["United Arab Emirates","🇦🇪"],["Saudi Arabia","🇸🇦"],["Qatar","🇶🇦"],["Kuwait","🇰🇼"]
+];
+const flagOf=name=>(countries.find(c=>c[0]===name)||["","🌍"])[1];
+
+$("countryInput").innerHTML=countries.map(c=>
+ `<option value="${c[0]}">${c[1]} ${c[0]}</option>`).join("");
+
+let currentUser=null;
+function showMsg(t){$("msg").textContent=t;$("msg").style.display="block";$("msg").scrollIntoView({behavior:"smooth",block:"center"});}
+
+onAuthStateChanged(auth,user=>{
+ if(!user){location.href="login.html";return;}
+ currentUser=user;
+ onSnapshot(doc(db,"users",user.uid),snap=>{
+  if(!snap.exists())return showMsg("Profile not found.");
+  const u=snap.data(),name=u.username||"User",country=u.country||"Nigeria";
+  const isStaff=u.accountType==="staff";
+  $("username").textContent=name;
+  $("avatar").textContent=name.charAt(0).toUpperCase();
+  $("countryFlag").textContent=flagOf(country);
+  $("countryName").textContent=flagOf(country)+" "+country;
+  $("accountBadge").textContent=isStaff?"STAFF ACCOUNT":"CUSTOMER ACCOUNT";
+  $("infoUsername").textContent=name;
+  $("infoEmail").textContent=u.email||user.email||"";
+  $("infoPhone").textContent=u.phone||"Not added";
+  $("infoCountry").textContent=flagOf(country)+" "+country;
+  $("infoType").textContent=isStaff?"Staff":"Customer";
+  $("staffRow").style.display=isStaff?"flex":"none";
+  $("infoStaff").textContent=(u.staffStatus||"pending").toUpperCase();
+  $("usd").textContent="$"+Number(u.balanceUSD||0).toFixed(2);
+  $("eur").textContent="€"+Number(u.balanceEUR||0).toFixed(2);
+  $("gbp").textContent="£"+Number(u.balanceGBP||0).toFixed(2);
+  if(document.activeElement!==$("phoneInput"))$("phoneInput").value=u.phone||"";
+  $("countryInput").value=countries.some(c=>c[0]===country)?country:"Nigeria";
+ },e=>showMsg("Could not load profile: "+e.message));
+});
+
+$("saveBtn").onclick=async()=>{
+ if(!currentUser)return;
+ $("saveBtn").disabled=true;$("saveBtn").textContent="Saving...";
+ try{
+  await updateDoc(doc(db,"users",currentUser.uid),{
+   phone:$("phoneInput").value.trim(),
+   country:$("countryInput").value
+  });
+  showMsg("✅ Profile saved successfully.");
+ }catch(e){showMsg("❌ Could not save profile: "+e.message);}
+ $("saveBtn").disabled=false;$("saveBtn").textContent="Save Profile";
+};
+
+$("logoutBtn").onclick=async()=>{await signOut(auth);location.href="login.html";};
+</script></body></html>
