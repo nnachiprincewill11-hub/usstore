@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My Orders - USA Store</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:linear-gradient(180deg,#fff,#fff5f7);color:#071a3a}
+header{background:#fff;padding:16px 5%;display:flex;justify-content:space-between;align-items:center;box-shadow:0 3px 15px #0001}
+.logo{font-size:25px;font-weight:900;color:#e9042e;text-decoration:none}
+.back{color:#e9042e;font-weight:bold;text-decoration:none;background:#fff0f3;padding:9px 15px;border-radius:20px}
+.hero{background:linear-gradient(135deg,#8f0015,#e9042e,#ff4d6d);color:#fff;margin:20px 5% 0;padding:26px;border-radius:24px;box-shadow:0 18px 38px rgba(217,4,41,.28)}
+.hero h1{font-size:32px;font-weight:900}
+main{padding:22px 5% 100px;max-width:900px;margin:auto}
+.card{background:#fff;border:1px solid #ffe0e6;border-radius:20px;padding:20px;margin:15px 0;box-shadow:0 12px 30px rgba(0,0,0,.06);line-height:1.7}
+.card h3{font-size:19px;margin-bottom:6px}
+.price{color:#e9042e;font-weight:900;font-size:20px}
+.badge{display:inline-block;padding:6px 14px;border-radius:16px;font-weight:900;font-size:12px;color:#fff;background:#f59e0b}
+.badge.approved{background:#2563eb}
+.badge.delivered{background:#16a34a}
+.handled{color:#e9042e;font-weight:900}
+.date{color:#888;font-size:13px}
+.steps{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.step{flex:1;min-width:90px;text-align:center;padding:10px 6px;border-radius:13px;background:#fff0f3;color:#999;font-size:12px;font-weight:bold}
+.step.done{background:#e9042e;color:#fff}
+.empty{text-align:center;background:#fff;border:1px solid #ffe0e6;border-radius:22px;padding:45px 20px;line-height:1.8}
+.empty div{font-size:55px}
+.btn{display:inline-block;margin-top:16px;background:linear-gradient(135deg,#ff1744,#c4001d);color:#fff;padding:13px 26px;border-radius:25px;font-weight:bold;text-decoration:none}
+#status{text-align:center;color:#777;padding:20px}
+.bottom{display:none}
+@media(max-width:850px){.hero h1{font-size:25px}
+.bottom{display:flex;position:fixed;bottom:0;left:0;right:0;background:#fff;box-shadow:0 -3px 15px #0002;justify-content:space-around;padding:10px;font-size:11px;text-align:center}
+.bottom a{text-decoration:none;color:#071a3a}.bottom a:nth-child(4){color:#e9042e;font-weight:bold}}
+</style></head><body>
+
+<header>
+<a class="logo" href="dashboard.html">🇺🇸 USA STORE</a>
+<a class="back" href="dashboard.html">← Dashboard</a>
+</header>
+
+<div class="hero">
+<h1>📦 My Orders</h1>
+<p>Welcome, <b id="username">...</b>. Track all your orders here.</p>
+</div>
+
+<main>
+<div id="status">Loading your orders...</div>
+<div id="orders"></div>
+</main>
+
+<nav class="bottom">
+<a href="dashboard.html">⌂<br>Home</a>
+<a href="buy.html">🛍️<br>Buy</a>
+<a href="DBJ.html">⭐<br>DBJ</a>
+<a href="orders.html">📦<br>Orders</a>
+<a href="profile.html">○<br>Account</a>
+</nav>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,doc,collection,query,where,onSnapshot}
+from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig={
+  apiKey:"AIzaSyDWQ7Ffbf1_HbaC14phT-18Assz6MuURaw",
+  authDomain:"usstore-287f9.firebaseapp.com",
+  projectId:"usstore-287f9",
+  storageBucket:"usstore-287f9.firebasestorage.app",
+  messagingSenderId:"1062377938333",
+  appId:"1:1062377938333:web:a07974d3bc38619df02374",
+  measurementId:"G-H3JQ8SWBRF"
+};
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+const db=getFirestore(app);
+const $=id=>document.getElementById(id);
+const symbols={USD:"$",EUR:"€",GBP:"£"};
+
+onAuthStateChanged(auth,user=>{
+  if(!user){location.href="login.html";return;}
+
+  onSnapshot(doc(db,"users",user.uid),snap=>{
+    $("username").textContent=snap.exists()?(snap.data().username||"User"):"User";
+  });
+
+  const q=query(collection(db,"orders"),where("userId","==",user.uid));
+  onSnapshot(q,snap=>{
+    let orders=[];
+    snap.forEach(d=>{
+      const o=d.data();
+      orders.push({id:d.id,...o,time:o.createdAt?.toMillis?o.createdAt.toMillis():0});
+    });
+    orders.sort((a,b)=>b.time-a.time);
+
+    $("status").textContent="";
+    $("orders").innerHTML="";
+
+    if(!orders.length){
+      $("orders").innerHTML=`
+      <div class="empty"><div>📦</div>
+      <h2>No orders yet</h2>
+      <p>You have not placed any order yet.</p>
+      <a class="btn" href="buy.html">Start Buying</a></div>`;
+      return;
+    }
+
+    orders.forEach(o=>{
+      const status=(o.status||"pending").toLowerCase();
+      const handled=o.handledBy||o.approvedBy||o.deliveredBy;
+      const div=document.createElement("div");
+      div.className="card";
+      div.innerHTML=`
+      <h3></h3>
+      <span class="badge ${status}">${status.toUpperCase()}</span><br>
+      Paid: <span class="price">${symbols[o.currency]||""}${Number(o.amountPaid??o.price??0).toFixed(2)} ${o.currency||"USD"}</span><br>
+      Handled by: <span class="handled">${handled?"Staff "+handled:"Not handled yet"}</span><br>
+      <span class="date">${o.time?new Date(o.time).toLocaleString():""}</span>
+      <div class="steps">
+        <div class="step done">✓ Pending</div>
+        <div class="step ${status==="approved"||status==="delivered"?"done":""}">✓ Approved</div>
+        <div class="step ${status==="delivered"?"done":""}">✓ Delivered</div>
+      </div>`;
+      div.querySelector("h3").textContent=o.productName||"Product";
+      $("orders").appendChild(div);
+    });
+  },e=>{
+    $("status").textContent="Could not load orders: "+e.message;
+  });
+});
+</script>
+</body></html>

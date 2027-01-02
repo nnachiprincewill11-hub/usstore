@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wallet - USA Store</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:linear-gradient(180deg,#fff,#fff5f7);color:#071a3a}
+header{background:#fff;padding:16px 5%;display:flex;justify-content:space-between;align-items:center;box-shadow:0 3px 15px #0001}
+.logo{font-size:25px;font-weight:900;color:#e9042e;text-decoration:none}
+.back{color:#e9042e;font-weight:bold;text-decoration:none;background:#fff0f3;padding:9px 15px;border-radius:20px}
+.hero{background:linear-gradient(135deg,#8f0015,#e9042e,#ff4d6d);color:#fff;margin:20px 5% 0;padding:26px;border-radius:24px;box-shadow:0 18px 38px rgba(217,4,41,.28)}
+.hero h1{font-size:32px}.balance{font-size:38px;font-weight:900;margin:8px 0}
+main{padding:22px 5% 100px;max-width:900px;margin:auto}
+.card{background:#fff;border:1px solid #ffe0e6;border-radius:20px;padding:22px;margin:16px 0;box-shadow:0 12px 30px rgba(0,0,0,.06);line-height:1.7}
+.card h2{margin-bottom:8px}
+.qr{width:230px;max-width:80%;display:block;margin:15px auto;border-radius:16px;border:1px solid #eee}
+.address{background:#fff0f3;padding:13px;border-radius:13px;word-break:break-all;font-weight:bold;text-align:center}
+input{width:100%;padding:14px;margin:9px 0;border:1px solid #ddd;border-radius:13px;font-size:16px}
+button{width:100%;padding:15px;border:0;border-radius:25px;background:linear-gradient(135deg,#ff1744,#c4001d);color:#fff;font-weight:900;font-size:16px;cursor:pointer;margin-top:8px}
+button:disabled{opacity:.55}
+.copy{background:#071a3a}
+.usd{color:#e9042e;font-weight:900}
+.note{background:#fff7ed;border:1px solid #fed7aa;padding:13px;border-radius:13px}
+.history{border-top:1px solid #ffe0e6;padding:14px 0;line-height:1.7}
+.badge{display:inline-block;padding:5px 12px;border-radius:15px;color:#fff;background:#f59e0b;font-size:12px;font-weight:900}
+.badge.approved,.badge.completed{background:#16a34a}
+.badge.rejected{background:#dc2626}
+#msg{text-align:center;font-weight:bold;color:#e9042e;padding:10px}
+.bottom{display:none}
+@media(max-width:850px){.hero h1{font-size:25px}.balance{font-size:32px}
+.bottom{display:flex;position:fixed;bottom:0;left:0;right:0;background:#fff;box-shadow:0 -3px 15px #0002;justify-content:space-around;padding:10px;font-size:11px;text-align:center}
+.bottom a{text-decoration:none;color:#071a3a}}
+</style></head><body>
+
+<header>
+<a class="logo" href="dashboard.html">🇺🇸 USA STORE</a>
+<a class="back" href="dashboard.html">← Dashboard</a>
+</header>
+
+<div class="hero">
+<h1>👛 My Wallet</h1>
+<p>Welcome, <b id="username">...</b></p>
+<div class="balance" id="balance">$0.00</div>
+<p>1 BNB ≈ <b id="bnbPrice">Loading...</b></p>
+</div>
+
+<main>
+<div id="msg"></div>
+
+<section class="card">
+<h2>Deposit with BNB</h2>
+<p>Scan the barcode or copy the wallet address below.</p>
+<img class="qr" src="bnb-qr.jpg" alt="BNB Deposit Barcode">
+<div class="address" id="adminAddress">0xf1Ca0Ae5EF8dc135A872A811651092e13634e24b</div>
+<button class="copy" id="copyBtn">Copy Wallet Address</button>
+<p class="note" style="margin-top:14px"><b>Warning:</b> Only send BNB to this address. Minimum deposit is <b>0.03 BNB</b>.</p>
+
+<label><b>Amount Sent (BNB)</b></label>
+<input id="depositAmount" type="number" step="0.0001" min="0.03" placeholder="Example: 0.03">
+<p>You will receive approximately: <span class="usd" id="depositUsd">$0.00</span></p>
+<label><b>Transaction Hash / Proof (Optional)</b></label>
+<input id="depositProof" placeholder="Paste transaction hash if you have it">
+<button id="depositBtn">I Have Sent the BNB</button>
+</section>
+
+<section class="card">
+<h2>Withdraw to BNB</h2>
+<p>Minimum withdrawal is <b>0.09 BNB</b>.</p>
+<label><b>Amount to Withdraw (BNB)</b></label>
+<input id="withdrawAmount" type="number" step="0.0001" min="0.09" placeholder="Example: 0.09">
+<p>Approximate dollar value: <span class="usd" id="withdrawUsd">$0.00</span></p>
+<label><b>Your BNB Wallet Address</b></label>
+<input id="withdrawAddress" placeholder="Paste your BNB wallet address">
+<button id="withdrawBtn">Request Withdrawal</button>
+</section>
+
+<section class="card">
+<h2>Wallet History</h2>
+<div id="history">Loading...</div>
+</section>
+</main>
+
+<nav class="bottom">
+<a href="dashboard.html">⌂<br>Home</a>
+<a href="buy.html">🛍️<br>Buy</a>
+<a href="DBJ.html">⭐<br>DBJ</a>
+<a href="orders.html">📦<br>Orders</a>
+<a href="profile.html">○<br>Account</a>
+</nav>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,doc,collection,query,where,onSnapshot,addDoc,serverTimestamp,runTransaction}
+from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig={
+  apiKey:"AIzaSyDWQ7Ffbf1_HbaC14phT-18Assz6MuURaw",
+  authDomain:"usstore-287f9.firebaseapp.com",
+  projectId:"usstore-287f9",
+  storageBucket:"usstore-287f9.firebasestorage.app",
+  messagingSenderId:"1062377938333",
+  appId:"1:1062377938333:web:a07974d3bc38619df02374",
+  measurementId:"G-H3JQ8SWBRF"
+};
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+const db=getFirestore(app);
+const $=id=>document.getElementById(id);
+
+let currentUser=null, username="", balanceUSD=0, bnbUSD=449;
+
+async function loadPrice(){
+  try{
+    const r=await fetch("https://api.coingecko.com/api/v3/simple/price?ids=binancecoin&vs_currencies=usd");
+    const d=await r.json();
+    if(d.binancecoin?.usd) bnbUSD=d.binancecoin.usd;
+  }catch(e){}
+  $("bnbPrice").textContent="$"+bnbUSD.toFixed(2);
+  updateUsd();
+}
+function updateUsd(){
+  $("depositUsd").textContent="$"+((Number($("depositAmount").value)||0)*bnbUSD).toFixed(2);
+  $("withdrawUsd").textContent="$"+((Number($("withdrawAmount").value)||0)*bnbUSD).toFixed(2);
+}
+$("depositAmount").oninput=updateUsd;
+$("withdrawAmount").oninput=updateUsd;
+loadPrice();
+
+$("copyBtn").onclick=async()=>{
+  await navigator.clipboard.writeText($("adminAddress").textContent.trim());
+  $("msg").textContent="Wallet address copied successfully.";
+};
+
+onAuthStateChanged(auth,user=>{
+  if(!user){location.href="login.html";return;}
+  currentUser=user;
+
+  onSnapshot(doc(db,"users",user.uid),snap=>{
+    if(!snap.exists())return;
+    const u=snap.data();
+    username=u.username||"User";
+    balanceUSD=Number(u.balanceUSD??u.balance??0);
+    $("username").textContent=username;
+    $("balance").textContent="$"+balanceUSD.toFixed(2);
+  });
+
+  const q=query(collection(db,"walletRequests"),where("userId","==",user.uid));
+  onSnapshot(q,snap=>{
+    let list=[];
+    snap.forEach(d=>{
+      const x=d.data();
+      list.push({id:d.id,...x,time:x.createdAt?.toMillis?x.createdAt.toMillis():0});
+    });
+    list.sort((a,b)=>b.time-a.time);
+    $("history").innerHTML=list.length?"":"No wallet history yet.";
+
+    list.forEach(x=>{
+      const div=document.createElement("div");
+      div.className="history";
+      div.innerHTML=`
+      <b>${x.type==="deposit"?"⬇ Deposit":"⬆ Withdrawal"}: ${x.amountBNB} BNB</b>
+      <span class="badge ${x.status}">${(x.status||"pending").toUpperCase()}</span><br>
+      Dollar value: <span class="usd">$${Number(x.amountUSD||0).toFixed(2)}</span><br>
+      ${x.userMessage?`<b>Message:</b> <span class="message"></span><br>`:""}
+      <small>${x.time?new Date(x.time).toLocaleString():""}</small>`;
+      if(x.userMessage) div.querySelector(".message").textContent=x.userMessage;
+      $("history").appendChild(div);
+    });
+  });
+});
+
+$("depositBtn").onclick=async()=>{
+  const amount=Number($("depositAmount").value);
+  if(!currentUser)return;
+  if(amount<0.03){$("msg").textContent="Minimum deposit is 0.03 BNB.";return;}
+  $("depositBtn").disabled=true;
+  try{
+    await addDoc(collection(db,"walletRequests"),{
+      userId:currentUser.uid, username,
+      type:"deposit",
+      amountBNB:amount,
+      amountUSD:+(amount*bnbUSD).toFixed(2),
+      bnbPrice:bnbUSD,
+      proof:$("depositProof").value.trim(),
+      status:"pending",
+      adminStatus:"not_asked",
+      adminReason:"",
+      userMessage:"",
+      handledBy:"",
+      createdAt:serverTimestamp()
+    });
+    $("msg").textContent="Deposit request sent. Please wait for confirmation.";
+    $("depositAmount").value="";$("depositProof").value="";updateUsd();
+  }catch(e){$("msg").textContent=e.message;}
+  $("depositBtn").disabled=false;
+};
+
+$("withdrawBtn").onclick=async()=>{
+  const amount=Number($("withdrawAmount").value);
+  const address=$("withdrawAddress").value.trim();
+  const usd=+(amount*bnbUSD).toFixed(2);
+  if(!currentUser)return;
+  if(amount<0.09){$("msg").textContent="Minimum withdrawal is 0.09 BNB.";return;}
+  if(!address){$("msg").textContent="Enter your BNB wallet address.";return;}
+  if(usd>balanceUSD){$("msg").textContent="Insufficient wallet balance.";return;}
+
+  $("withdrawBtn").disabled=true;
+  try{
+    const userRef=doc(db,"users",currentUser.uid);
+    const requestRef=doc(collection(db,"walletRequests"));
+    await runTransaction(db,async(t)=>{
+      const snap=await t.get(userRef);
+      const bal=Number(snap.data().balanceUSD??snap.data().balance??0);
+      if(usd>bal) throw new Error("Insufficient wallet balance.");
+      t.update(userRef,{balanceUSD:+(bal-usd).toFixed(2)});
+      t.set(requestRef,{
+        userId:currentUser.uid, username,
+        type:"withdraw",
+        amountBNB:amount,
+        amountUSD:usd,
+        bnbPrice:bnbUSD,
+        withdrawAddress:address,
+        status:"pending",
+        adminStatus:"not_asked",
+        adminReason:"",
+        userMessage:"",
+        handledBy:"",
+        createdAt:serverTimestamp()
+      });
+    });
+    $("msg").textContent="Withdrawal request sent successfully.";
+    $("withdrawAmount").value="";$("withdrawAddress").value="";updateUsd();
+  }catch(e){$("msg").textContent=e.message;}
+  $("withdrawBtn").disabled=false;
+};
+</script>
+</body></html>

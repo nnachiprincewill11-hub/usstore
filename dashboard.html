@@ -28,7 +28,7 @@ a{text-decoration:none;color:inherit}
 .actions{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:20px}
 .action{background:#fff;border:1px solid #ffe0e6;border-radius:20px;padding:24px}
 .action h2{color:#e9042e;margin-bottom:8px}.action p{color:#555;line-height:1.5}
-.btn{display:inline-block;margin-top:12px;background:linear-gradient(135deg,#ff1744,#c4001d);color:#fff;padding:11px 20px;border-radius:25px;font-weight:bold;border:0;cursor:pointer}
+.btn{display:inline-block;margin:10px 6px 0 0;background:linear-gradient(135deg,#ff1744,#c4001d);color:#fff;padding:11px 18px;border-radius:25px;font-weight:bold;border:0;cursor:pointer}
 .head{display:flex;justify-content:space-between;margin:30px 0 16px}
 .products{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
 .card{background:#fff;border:1px solid #ffe0e6;border-radius:16px;padding:13px}
@@ -43,7 +43,8 @@ a{text-decoration:none;color:inherit}
 .staffBox input,.staffBox textarea,.staffBox select{width:100%;padding:11px;border:1px solid #ffd0da;border-radius:11px;margin:5px 0 10px;background:#fff}
 .mini{border-top:1px solid #ffe0e6;padding:12px 0;font-size:14px;word-break:break-word}
 .mini img{width:90px;height:70px;object-fit:cover;border-radius:10px;display:block;margin-bottom:7px}
-.chatBox{max-height:260px;overflow-y:auto;background:#fff;border:1px solid #ffe0e6;border-radius:14px;padding:12px;margin:10px 0}
+.handled{color:#e9042e;font-weight:900}
+.chatBox{max-height:250px;overflow-y:auto;background:#fff;border:1px solid #ffe0e6;border-radius:14px;padding:12px;margin:10px 0}
 .msg{max-width:82%;padding:9px 12px;border-radius:14px;margin:7px 0}
 .me{background:#e9042e;color:#fff;margin-left:auto}.them{background:#fff0f3;margin-right:auto}
 .bottom{display:none}.menu{display:none;border:0;background:#fff0f3;color:#e9042e;padding:10px 13px;border-radius:10px;font-size:20px}
@@ -87,7 +88,6 @@ a{text-decoration:none;color:inherit}
 <section id="staffPanel"><h2>💼 Staff Control</h2>
 <p>Welcome. You can manage products, sell requests, orders and customer care.</p>
 <div class="staffGrid">
-
 <div class="staffBox"><h3>Add Product</h3>
 <input id="spName" placeholder="Product name">
 <input id="spPrice" type="number" step="0.01" placeholder="Price in USD">
@@ -107,21 +107,20 @@ a{text-decoration:none;color:inherit}
 
 <div class="staffBox"><h3>All Products</h3><div id="staffProducts">Loading...</div></div>
 <div class="staffBox"><h3>Customer Orders</h3><div id="staffOrders">Loading...</div></div>
-<div class="staffBox"><h3>Sell Requests</h3><div id="sellList">Loading...</div></div>
+<div class="staffBox"><h3>Sell Requests</h3><div id="sellList">Loading...</div><div id="sellChatArea"></div></div>
 <div class="staffBox"><h3>Customer Care</h3><div id="careList">Loading...</div><div id="careArea"></div></div>
+<div class="staffBox"><h3>Staff Activity</h3><div id="activityList">Loading...</div></div>
 
 <div class="staffBox"><h3>Chat Admin</h3>
 <div class="chatBox" id="adminChatBox"></div>
 <textarea id="adminChatInput" rows="2" placeholder="Message the admin..."></textarea>
 <button class="btn" id="adminChatSend">Send to Admin</button></div>
-
 </div></section>
 
 <div class="actions">
 <div class="action"><h2>🛍️ Buying</h2><p>Shop fashion, electronics, shoes, bags and more.</p><a class="btn" href="buy.html">Start Buying</a></div>
 <div class="action"><h2>💰 Selling</h2><p>Add your products and reach more customers.</p><a class="btn" href="sell.html">Start Selling</a></div>
 </div>
-
 <div class="head"><h2>🔥 Popular Products</h2><a href="buy.html">View All →</a></div>
 <div class="products" id="products"></div>
 </main>
@@ -148,15 +147,13 @@ from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const firebaseConfig={apiKey:"AIzaSyDWQ7Ffbf1_HbaC14phT-18Assz6MuURaw",authDomain:"usstore-287f9.firebaseapp.com",projectId:"usstore-287f9",storageBucket:"usstore-287f9.firebasestorage.app",messagingSenderId:"1062377938333",appId:"1:1062377938333:web:a07974d3bc38619df02374",measurementId:"G-H3JQ8SWBRF"};
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id);
 let currentUser=null,myName="User",staffStarted=false,imageData="";
+const staffName=name=>name?("Staff "+name):"Not handled yet";
 
 function compress(file,callback){
   const img=new Image();
-  img.onload=()=>{
-    const c=document.createElement("canvas"),s=Math.min(1,800/img.width);
-    c.width=img.width*s;c.height=img.height*s;
-    c.getContext("2d").drawImage(img,0,0,c.width,c.height);
-    callback(c.toDataURL("image/jpeg",0.72));
-  };img.src=URL.createObjectURL(file);
+  img.onload=()=>{const c=document.createElement("canvas"),s=Math.min(1,800/img.width);
+  c.width=img.width*s;c.height=img.height*s;c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+  callback(c.toDataURL("image/jpeg",0.72));};img.src=URL.createObjectURL(file);
 }
 async function logActivity(action,details){
   try{await addDoc(collection(db,"staffActivity"),{staffId:currentUser.uid,staffName:myName,action,details,createdAt:serverTimestamp()});}catch(e){}
@@ -166,8 +163,7 @@ onAuthStateChanged(auth,user=>{
   if(!user){location.href="login.html";return;}
   currentUser=user;
   onSnapshot(doc(db,"users",user.uid),snap=>{
-    const d=snap.exists()?snap.data():{};
-    myName=d.username||"User";
+    const d=snap.exists()?snap.data():{};myName=d.username||"User";
     const isStaff=d.accountType==="staff",approved=isStaff&&d.staffStatus==="approved";
     $("username").textContent=myName;$("sideName").textContent=myName;$("sidePhone").textContent=d.phone||"";
     $("sideType").textContent=approved?"STAFF ACCOUNT":isStaff?"STAFF ACCOUNT - "+(d.staffStatus||"pending"):"CUSTOMER ACCOUNT";
@@ -183,19 +179,15 @@ onAuthStateChanged(auth,user=>{
   });
 });
 
-$("spImageFile").onchange=e=>{
-  if(e.target.files[0])compress(e.target.files[0],data=>{
-    imageData=data;$("spPreview").src=data;$("spPreview").style.display="block";
-  });
-};
+$("spImageFile").onchange=e=>{if(e.target.files[0])compress(e.target.files[0],data=>{
+  imageData=data;$("spPreview").src=data;$("spPreview").style.display="block";});};
 $("spSave").onclick=async()=>{
   if(!$("spName").value.trim())return alert("Please enter a product name.");
   try{
     await addDoc(collection(db,"products"),{name:$("spName").value.trim(),price:Number($("spPrice").value||0),
     category:$("spCategory").value,description:$("spDesc").value.trim(),
     image:imageData||$("spImageUrl").value.trim(),addedBy:myName,addedById:currentUser.uid,createdAt:serverTimestamp()});
-    await logActivity("Added product",$("spName").value.trim());
-    alert("Product saved successfully.");
+    await logActivity("Added product",$("spName").value.trim());alert("Product saved successfully.");
   }catch(e){alert("Could not save product: "+e.message);}
 };
 
@@ -204,7 +196,10 @@ function startStaff(){
     $("staffProducts").innerHTML=snap.empty?"No products yet.":"";
     snap.forEach(d=>{
       const p=d.data(),div=document.createElement("div");div.className="mini";
+      const added=p.addedBy==="Admin"?"Admin":staffName(p.addedBy);
       div.innerHTML=`${p.image?`<img src="${p.image}">`:""}<b></b><br>${p.category||""} - $${Number(p.price||0).toFixed(2)}<br>
+      Added by: <span class="handled">${added}</span><br>
+      ${p.updatedBy?`Last updated by: <span class="handled">${staffName(p.updatedBy)}</span><br>`:""}
       <label>New Price<input type="number" step="0.01" value="${p.price||0}" id="price-${d.id}"></label>
       <label>Update Product Image<input type="file" accept="image/*" id="file-${d.id}"></label>`;
       div.querySelector("b").textContent=p.name||"Product";
@@ -212,11 +207,10 @@ function startStaff(){
       btn.onclick=async()=>{
         const file=$("file-"+d.id).files[0];
         const save=async(image)=>{
-          const data={price:Number($("price-"+d.id).value||0)};
+          const data={price:Number($("price-"+d.id).value||0),updatedBy:myName};
           if(image)data.image=image;
           await updateDoc(doc(db,"products",d.id),data);
-          await logActivity("Updated product",p.name||"");
-          alert("Product updated.");
+          await logActivity("Updated product",p.name||"");alert("Product updated.");
         };
         if(file)compress(file,save);else save("");
       };
@@ -229,22 +223,22 @@ function startStaff(){
     snap.forEach(d=>{
       const o=d.data(),div=document.createElement("div");div.className="mini";
       div.innerHTML=`<b></b><br>Phone: ${o.phone||""}<br>Product: ${o.productName||""}<br>
-      Paid: ${o.currency||"USD"} ${Number(o.amountPaid??o.price??0).toFixed(2)}<br>Status: <b>${o.status||"pending"}</b><br>`;
+      Paid: ${o.currency||"USD"} ${Number(o.amountPaid??o.price??0).toFixed(2)}<br>
+      Status: <b>${o.status||"pending"}</b><br>
+      Handled by: <span class="handled">${staffName(o.handledBy||o.approvedBy||o.deliveredBy)}</span><br>`;
       div.querySelector("b").textContent=o.username||"User";
       if(!o.status||o.status==="pending"){
         const btn=document.createElement("button");btn.className="btn";btn.textContent="Approve Order";
         btn.onclick=async()=>{
-          await setDoc(doc(db,"orders",d.id),{status:"approved",approvedBy:myName},{merge:true});
-          await logActivity("Approved order",(o.username||"User")+" - "+(o.productName||""));
-          alert("Order approved.");
+          await setDoc(doc(db,"orders",d.id),{status:"approved",approvedBy:myName,handledBy:myName},{merge:true});
+          await logActivity("Approved order",(o.username||"User")+" - "+(o.productName||""));alert("Order approved.");
         };div.appendChild(btn);
       }
       if(o.status==="approved"){
         const btn=document.createElement("button");btn.className="btn";btn.textContent="Mark as Delivered";
         btn.onclick=async()=>{
-          await setDoc(doc(db,"orders",d.id),{status:"delivered",deliveredBy:myName},{merge:true});
-          await logActivity("Delivered order",(o.username||"User")+" - "+(o.productName||""));
-          alert("Order marked as delivered.");
+          await setDoc(doc(db,"orders",d.id),{status:"delivered",deliveredBy:myName,handledBy:myName},{merge:true});
+          await logActivity("Delivered order",(o.username||"User")+" - "+(o.productName||""));alert("Order marked as delivered.");
         };div.appendChild(btn);
       }
       $("staffOrders").appendChild(div);
@@ -255,8 +249,37 @@ function startStaff(){
     $("sellList").innerHTML=snap.empty?"No sell requests yet.":"";
     snap.forEach(d=>{
       const s=d.data(),div=document.createElement("div");div.className="mini";
-      div.textContent=`${s.username||s.name||"User"} - ${s.phone||""} - ${s.productName||s.product||""}`;
-      $("sellList").appendChild(div);
+      div.innerHTML=`${s.image?`<img src="${s.image}">`:""}<b></b><br>
+      Seller: ${s.username||"User"} - ${s.phone||""}<br>
+      ${s.category||""} - $${Number(s.price||0).toFixed(2)}<br>
+      <span class="desc"></span><br>Status: <b>${s.status||"pending"}</b><br>
+      Handled by: <span class="handled">${staffName(s.handledBy||s.approvedBy||s.rejectedBy)}</span><br>`;
+      div.querySelector("b").textContent=s.productName||"Product";
+      div.querySelector(".desc").textContent=s.description||"";
+      if(!s.status||s.status==="pending"){
+        const approve=document.createElement("button");approve.className="btn";approve.textContent="Approve";
+        approve.onclick=async()=>{
+          try{
+            const ref=await addDoc(collection(db,"products"),{
+              name:s.productName||"",price:Number(s.price||0),category:s.category||"Fashion",
+              description:s.description||"",image:s.image||"",addedBy:s.username||"Seller",
+              sellerId:s.userId,sellRequestId:d.id,createdAt:serverTimestamp()});
+            await updateDoc(doc(db,"sellRequests",d.id),{status:"approved",approvedBy:myName,handledBy:myName,productId:ref.id});
+            await logActivity("Approved sell request",(s.username||"User")+" - "+(s.productName||""));
+            alert("Approved. The product is now in Buy Products.");
+          }catch(e){alert("Could not approve: "+e.message);}
+        };
+        const reject=document.createElement("button");reject.className="btn";reject.textContent="Reject";
+        reject.onclick=async()=>{
+          await updateDoc(doc(db,"sellRequests",d.id),{status:"rejected",rejectedBy:myName,handledBy:myName});
+          await logActivity("Rejected sell request",(s.username||"User")+" - "+(s.productName||""));
+          alert("Sell request rejected.");
+        };
+        div.appendChild(approve);div.appendChild(reject);
+      }
+      const msg=document.createElement("button");msg.className="btn";msg.textContent="Message Seller";
+      msg.onclick=()=>openSellChat(d.id,s.username||"Seller");
+      div.appendChild(msg);$("sellList").appendChild(div);
     });
   },e=>$("sellList").textContent="Error: "+e.message);
 
@@ -264,7 +287,8 @@ function startStaff(){
     $("careList").innerHTML=snap.empty?"No customer messages yet.":"";
     snap.forEach(d=>{
       const c=d.data(),div=document.createElement("div");div.className="mini";
-      div.innerHTML=`<b></b><br><span></span><br>`;
+      div.innerHTML=`<b></b><br><span></span><br>
+      Last replied by: <span class="handled">${c.lastRepliedBy?staffName(c.lastRepliedBy):"Not replied yet"}</span><br>`;
       div.querySelector("b").textContent=c.username||"Customer";
       div.querySelector("span").textContent=c.lastMessage||"";
       const btn=document.createElement("button");btn.className="btn";btn.textContent="Reply";
@@ -272,6 +296,17 @@ function startStaff(){
       div.appendChild(btn);$("careList").appendChild(div);
     });
   },e=>$("careList").textContent="Error: "+e.message);
+
+  onSnapshot(collection(db,"staffActivity"),snap=>{
+    let items=[];snap.forEach(d=>{const a=d.data();items.push({...a,time:a.createdAt?.toMillis?a.createdAt.toMillis():0});});
+    items.sort((a,b)=>b.time-a.time);
+    $("activityList").innerHTML=items.length?"":"No staff activity yet.";
+    items.slice(0,30).forEach(a=>{
+      const div=document.createElement("div");div.className="mini";
+      div.innerHTML=`<span class="handled">${staffName(a.staffName)}</span> - ${a.action||""}<br>${a.details||""}`;
+      $("activityList").appendChild(div);
+    });
+  },e=>$("activityList").textContent="Error: "+e.message);
 
   onSnapshot(collection(db,"staffChats",currentUser.uid,"messages"),snap=>{
     let msgs=[];snap.forEach(d=>{const m=d.data();msgs.push({...m,time:m.createdAt?.toMillis?m.createdAt.toMillis():0});});
@@ -283,6 +318,30 @@ function startStaff(){
       $("adminChatBox").appendChild(div);
     });$("adminChatBox").scrollTop=$("adminChatBox").scrollHeight;
   });
+}
+
+let unsubSell=null;
+function openSellChat(id,name){
+  if(unsubSell)unsubSell();
+  $("sellChatArea").innerHTML=`<h3>Chat with ${name}</h3><div class="chatBox" id="sellChatBox"></div>
+  <textarea id="sellChatInput" rows="2" placeholder="Message seller..."></textarea>
+  <button class="btn" id="sellChatSend">Send Message</button>`;
+  unsubSell=onSnapshot(collection(db,"sellRequests",id,"messages"),snap=>{
+    let msgs=[];snap.forEach(d=>{const m=d.data();msgs.push({...m,time:m.createdAt?.toMillis?m.createdAt.toMillis():0});});
+    msgs.sort((a,b)=>a.time-b.time);$("sellChatBox").innerHTML=msgs.length?"":"No messages yet.";
+    msgs.forEach(m=>{
+      const div=document.createElement("div");
+      div.className="msg "+(m.sender==="staff"?"me":"them");
+      div.textContent=(m.sender==="staff"?staffName(m.username)+": ":"Seller: ")+(m.text||"");
+      $("sellChatBox").appendChild(div);
+    });$("sellChatBox").scrollTop=$("sellChatBox").scrollHeight;
+  });
+  $("sellChatSend").onclick=async()=>{
+    const text=$("sellChatInput").value.trim();if(!text)return;$("sellChatInput").value="";
+    await addDoc(collection(db,"sellRequests",id,"messages"),{text,sender:"staff",username:myName,createdAt:serverTimestamp()});
+    await updateDoc(doc(db,"sellRequests",id),{handledBy:myName,lastRepliedBy:myName});
+    await logActivity("Messaged seller",name+": "+text);
+  };
 }
 
 let unsubCare=null;
@@ -297,14 +356,14 @@ function openCare(uid,name){
     msgs.forEach(m=>{
       const div=document.createElement("div");
       div.className="msg "+(m.sender==="admin"?"me":"them");
-      div.textContent=(m.sender==="admin"?"Staff: ":"Customer: ")+(m.text||"");
+      div.textContent=(m.sender==="admin"?staffName(m.username)+": ":"Customer: ")+(m.text||"");
       $("careBox").appendChild(div);
     });
   });
   $("careSend").onclick=async()=>{
     const text=$("careInput").value.trim();if(!text)return;$("careInput").value="";
     await addDoc(collection(db,"chats",uid,"messages"),{text,sender:"admin",username:myName,staffId:currentUser.uid,createdAt:serverTimestamp()});
-    await setDoc(doc(db,"chats",uid),{lastMessage:text,updatedAt:serverTimestamp()},{merge:true});
+    await setDoc(doc(db,"chats",uid),{lastMessage:text,lastRepliedBy:myName,handledBy:myName,updatedAt:serverTimestamp()},{merge:true});
     await logActivity("Replied to customer care",name+": "+text);
   };
 }
