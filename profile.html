@@ -25,7 +25,7 @@ label{font-weight:bold}
 input,select{width:100%;padding:14px;margin:8px 0 14px;border:1px solid #ddd;border-radius:13px;font-size:16px;background:#fff}
 button{width:100%;padding:15px;border:0;border-radius:25px;background:linear-gradient(135deg,#ff1744,#c4001d);color:#fff;font-weight:900;font-size:16px;cursor:pointer}
 .logout{background:#071a3a;margin-top:12px}
-#msg{display:none;background:#fff0f3;border:2px solid #e9042e;color:#e9042e;font-weight:bold;text-align:center;padding:14px;border-radius:15px;margin-bottom:14px}
+#msg{background:#fff0f3;border:2px solid #e9042e;color:#e9042e;font-weight:bold;text-align:center;padding:14px;border-radius:15px;margin-bottom:14px;word-break:break-word}
 .bottom{display:none}
 @media(max-width:850px){.money{grid-template-columns:1fr}
 .bottom{display:flex;position:fixed;bottom:0;left:0;right:0;background:#fff;box-shadow:0 -3px 15px #0002;justify-content:space-around;padding:10px;font-size:11px;text-align:center}
@@ -46,7 +46,7 @@ button{width:100%;padding:15px;border:0;border-radius:25px;background:linear-gra
 </div>
 
 <main>
-<div id="msg"></div>
+<div id="msg">Checking login...</div>
 
 <section class="card">
 <h2>👤 Account Information</h2>
@@ -87,13 +87,14 @@ button{width:100%;padding:15px;border:0;border-radius:25px;background:linear-gra
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {getFirestore,doc,onSnapshot,updateDoc}
+import {getFirestore,doc,getDoc,updateDoc}
 from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig={apiKey:"AIzaSyDWQ7Ffbf1_HbaC14phT-18Assz6MuURaw",authDomain:"usstore-287f9.firebaseapp.com",projectId:"usstore-287f9",storageBucket:"usstore-287f9.firebasestorage.app",messagingSenderId:"1062377938333",appId:"1:1062377938333:web:a07974d3bc38619df02374",measurementId:"G-H3JQ8SWBRF"};
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id);
 
-const countries=["United States","🇺🇸"],["United Kingdom","🇬🇧"],["Ghana","🇬🇭"],
+const countries=[
+["jkilo","🇺🇳"],["United States","🇺🇸"],["United Kingdom","🇬🇧"],["Ghana","🇬🇭"],
 ["Kenya","🇰🇪"],["South Africa","🇿🇦"],["Cameroon","🇨🇲"],["Canada","🇨🇦"],
 ["Germany","🇩🇪"],["France","🇫🇷"],["Spain","🇪🇸"],["Italy","🇮🇹"],
 ["Netherlands","🇳🇱"],["Ireland","🇮🇪"],["Australia","🇦🇺"],["India","🇮🇳"],
@@ -108,19 +109,26 @@ const countries=["United States","🇺🇸"],["United Kingdom","🇬🇧"],["Gha
 ["United Arab Emirates","🇦🇪"],["Saudi Arabia","🇸🇦"],["Qatar","🇶🇦"],["Kuwait","🇰🇼"]
 ];
 const flagOf=name=>(countries.find(c=>c[0]===name)||["","🌍"])[1];
-
-$("countryInput").innerHTML=countries.map(c=>
- `<option value="${c[0]}">${c[1]} ${c[0]}</option>`).join("");
+$("countryInput").innerHTML=countries.map(c=>`<option value="${c[0]}">${c[1]} ${c[0]}</option>`).join("");
 
 let currentUser=null;
-function showMsg(t){$("msg").textContent=t;$("msg").style.display="block";$("msg").scrollIntoView({behavior:"smooth",block:"center"});}
+function showMsg(t){$("msg").textContent=t;$("msg").style.display="block";}
 
-onAuthStateChanged(auth,user=>{
- if(!user){location.href="login.html";return;}
+onAuthStateChanged(auth,async user=>{
+ if(!user){showMsg("No login found. Going to login...");setTimeout(()=>location.href="login.html",1200);return;}
  currentUser=user;
- onSnapshot(doc(db,"users",user.uid),snap=>{
-  if(!snap.exists())return showMsg("Profile not found.");
-  const u=snap.data(),name=u.username||"User",country=u.country||"Nigeria";
+ showMsg("Login found: "+(user.email||user.uid)+". Loading profile...");
+ try{
+  const snap=await getDoc(doc(db,"users",user.uid));
+  if(!snap.exists()){
+   showMsg("❌ Profile document not found for this customer. UID: "+user.uid);
+   $("username").textContent=user.email||"Customer";
+   $("infoEmail").textContent=user.email||"";
+   return;
+  }
+  const u=snap.data();
+  const name=u.username||u.name||u.fullName||"User";
+  const country=u.country||"Nigeria";
   const isStaff=u.accountType==="staff";
   $("username").textContent=name;
   $("avatar").textContent=name.charAt(0).toUpperCase();
@@ -129,7 +137,7 @@ onAuthStateChanged(auth,user=>{
   $("accountBadge").textContent=isStaff?"STAFF ACCOUNT":"CUSTOMER ACCOUNT";
   $("infoUsername").textContent=name;
   $("infoEmail").textContent=u.email||user.email||"";
-  $("infoPhone").textContent=u.phone||"Not added";
+  $("infoPhone").textContent=u.phone||u.phoneNumber||"Not added";
   $("infoCountry").textContent=flagOf(country)+" "+country;
   $("infoType").textContent=isStaff?"Staff":"Customer";
   $("staffRow").style.display=isStaff?"flex":"none";
@@ -137,21 +145,24 @@ onAuthStateChanged(auth,user=>{
   $("usd").textContent="$"+Number(u.balanceUSD||0).toFixed(2);
   $("eur").textContent="€"+Number(u.balanceEUR||0).toFixed(2);
   $("gbp").textContent="£"+Number(u.balanceGBP||0).toFixed(2);
-  if(document.activeElement!==$("phoneInput"))$("phoneInput").value=u.phone||"";
+  $("phoneInput").value=u.phone||u.phoneNumber||"";
   $("countryInput").value=countries.some(c=>c[0]===country)?country:"Nigeria";
- },e=>showMsg("Could not load profile: "+e.message));
+  showMsg("✅ Profile loaded successfully.");
+ }catch(e){
+  showMsg("❌ Profile error: "+e.code+" - "+e.message);
+ }
 });
 
 $("saveBtn").onclick=async()=>{
- if(!currentUser)return;
+ if(!currentUser)return showMsg("Login never load yet.");
  $("saveBtn").disabled=true;$("saveBtn").textContent="Saving...";
  try{
   await updateDoc(doc(db,"users",currentUser.uid),{
    phone:$("phoneInput").value.trim(),
    country:$("countryInput").value
   });
-  showMsg("✅ Profile saved successfully.");
- }catch(e){showMsg("❌ Could not save profile: "+e.message);}
+  showMsg("✅ Profile saved. Refresh page to see flag change.");
+ }catch(e){showMsg("❌ Could not save: "+e.code+" - "+e.message);}
  $("saveBtn").disabled=false;$("saveBtn").textContent="Save Profile";
 };
 
