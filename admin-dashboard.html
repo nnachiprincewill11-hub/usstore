@@ -46,6 +46,7 @@ input,textarea,select{width:100%;padding:12px;border:1px solid #ffd0da;border-ra
 <button onclick="showTab('productsTab',this)">Products</button>
 <button onclick="showTab('ordersTab',this)">Orders</button>
 <button onclick="showTab('sellTab',this)">Sell Requests</button>
+<button onclick="showTab('walletTab',this)">Wallet 🔔</button>
 </div>
 
 <section id="customersTab" class="active"><h2>Customers & Balance</h2><div id="customersList"></div></section>
@@ -84,6 +85,7 @@ input,textarea,select{width:100%;padding:12px;border:1px solid #ffd0da;border-ra
 
 <section id="ordersTab"><h2>Orders</h2><div id="ordersList"></div></section>
 <section id="sellTab"><h2>Sell Requests</h2><div id="sellList"></div></section>
+<section id="walletTab"><h2>🔔 Wallet Notifications</h2><div id="walletNotices">Loading...</div><h2 style="margin-top:25px">Admin Wallet Approvals</h2><div id="walletAdminList"></div></section>
 </main>
 
 <script>
@@ -178,7 +180,7 @@ onAuthStateChanged(auth,async user=>{
   }
   $("adminName").textContent=user.email;
   $("status").textContent="Welcome Admin";
-  loadUsers();loadSettings();loadProducts();loadOrders();loadSell();loadActivity();
+  loadUsers();loadSettings();loadProducts();loadOrders();loadSell();loadActivity();loadWalletAdmin();
   loadChatList("dbjChats","dbjList","dbjArea","DBJ");
   loadChatList("chats","careList","careArea","Customer Care");
   loadChatList("staffChats","staffChatList","staffChatArea","Staff");
@@ -377,6 +379,28 @@ function loadSell(){
       $("sellList").appendChild(div);
     });
   },e=>$("sellList").textContent="Error: "+e.message);
+}
+
+function loadWalletAdmin(){
+ onSnapshot(collection(db,"walletRequests"),snap=>{
+  let list=[];snap.forEach(d=>{const x=d.data();if(x.status==="pending"&&x.adminStatus==="asked")list.push({id:d.id,...x,time:x.askedAt?.toMillis?x.askedAt.toMillis():0});});
+  list.sort((a,b)=>b.time-a.time);
+  $("walletNotices").innerHTML=list.length?"":"No new wallet notification.";
+  $("walletAdminList").innerHTML=list.length?"":"No wallet request waiting for Admin.";
+  list.forEach(x=>{
+   const n=document.createElement("div");n.className="card";
+   n.style.cssText="background:linear-gradient(135deg,#8f0015,#e9042e);color:#fff;cursor:pointer";
+   n.innerHTML=`<b>🔔 New ${x.type} approval request</b><br>Staff ${x.askedBy||""} is asking about ${x.username||"a user"}'s ${x.amountBNB} BNB ${x.type}.<br><b>Tap to view</b>`;
+   n.onclick=()=>{const c=document.getElementById("wallet-"+x.id);c.scrollIntoView({behavior:"smooth",block:"center"});c.style.border="3px solid #e9042e";};
+   $("walletNotices").appendChild(n);
+   const div=document.createElement("div");div.className="card";div.id="wallet-"+x.id;
+   div.innerHTML=`<b>${x.type==="deposit"?"⬇ Deposit":"⬆ Withdrawal"}: ${x.amountBNB} BNB ($${Number(x.amountUSD||0).toFixed(2)})</b><br>User: <b class="u"></b><br>Asked by: Staff ${x.askedBy||""}<br>${x.withdrawAddress?`User BNB address: <b>${x.withdrawAddress}</b><br>`:""}${x.proof?`Proof: <b>${x.proof}</b><br>`:""}<input placeholder="Write reason if you press No"><button class="yesBtn" style="background:#16a34a">Yes, I Have Seen / Approved It</button><button class="noBtn" style="background:#dc2626">No</button>`;
+   div.querySelector(".u").textContent=x.username||"User";
+   div.querySelector(".yesBtn").onclick=async()=>{await updateDoc(doc(db,"walletRequests",x.id),{adminStatus:"yes",adminReason:"",adminRepliedAt:serverTimestamp()});alert("Staff can now approve it.");};
+   div.querySelector(".noBtn").onclick=async()=>{const r=div.querySelector("input").value.trim();if(!r)return alert("Write the reason for the staff.");await updateDoc(doc(db,"walletRequests",x.id),{adminStatus:"no",adminReason:r,adminRepliedAt:serverTimestamp()});alert("Reason sent to staff.");};
+   $("walletAdminList").appendChild(div);
+  });
+ });
 }
 </script>
 </body></html>

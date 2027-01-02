@@ -82,6 +82,7 @@ a{text-decoration:none;color:inherit}
 <div>🇪🇺 EUR<b id="eur">€0.00</b></div><div>🇬🇧 GBP<b id="gbp">£0.00</b></div></div>
 </section>
 
+<div id="walletNotice" style="display:none;margin-top:20px;background:#fff;border:2px solid #e9042e;border-radius:20px;padding:20px;line-height:1.7"></div>
 <div id="pendingBox"><h2>Staff Application Pending</h2>
 <p>Your staff account has not been approved yet. Once the admin approves you, staff controls will appear here.</p></div>
 
@@ -104,6 +105,9 @@ a{text-decoration:none;color:inherit}
 <p><b>EUR:</b> <span id="salaryEUR">€0.00</span></p>
 <p><b>GBP:</b> <span id="salaryGBP">£0.00</span></p>
 <p style="margin-top:10px">Your salary will be paid into this wallet by the admin.</p></div>
+<div class="staffBox"><h3>👛 Wallet Requests</h3>
+<p style="background:#071a3a;color:#fff;padding:13px;border-radius:12px"><b>STAFF RULE:</b> Before you approve any deposit or withdrawal, first ask Admin if the money has been seen or approved. Do not approve without Admin saying YES. Staff must not change any user balance manually.</p>
+<div id="staffWallet">Loading...</div></div>
 
 <div class="staffBox"><h3>All Products</h3><div id="staffProducts">Loading...</div></div>
 <div class="staffBox"><h3>Customer Orders</h3><div id="staffOrders">Loading...</div></div>
@@ -142,7 +146,7 @@ document.getElementById("products").innerHTML=items.map(p=>`
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {getFirestore,doc,collection,onSnapshot,addDoc,setDoc,updateDoc,serverTimestamp}
+import {getFirestore,doc,collection,onSnapshot,addDoc,setDoc,updateDoc,runTransaction,serverTimestamp}
 from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const firebaseConfig={apiKey:"AIzaSyDWQ7Ffbf1_HbaC14phT-18Assz6MuURaw",authDomain:"usstore-287f9.firebaseapp.com",projectId:"usstore-287f9",storageBucket:"usstore-287f9.firebasestorage.app",messagingSenderId:"1062377938333",appId:"1:1062377938333:web:a07974d3bc38619df02374",measurementId:"G-H3JQ8SWBRF"};
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id);
@@ -161,7 +165,7 @@ async function logActivity(action,details){
 
 onAuthStateChanged(auth,user=>{
   if(!user){location.href="login.html";return;}
-  currentUser=user;
+  currentUser=user;loadMyWalletNotice(user.uid);
   onSnapshot(doc(db,"users",user.uid),snap=>{
     const d=snap.exists()?snap.data():{};myName=d.username||"User";
     const isStaff=d.accountType==="staff",approved=isStaff&&d.staffStatus==="approved";
@@ -192,6 +196,7 @@ $("spSave").onclick=async()=>{
 };
 
 function startStaff(){
+  loadStaffWallet();
   onSnapshot(collection(db,"products"),snap=>{
     $("staffProducts").innerHTML=snap.empty?"No products yet.":"";
     snap.forEach(d=>{
@@ -375,5 +380,49 @@ $("adminChatSend").onclick=async()=>{
     await addDoc(collection(db,"staffChats",currentUser.uid,"messages"),{text,sender:"staff",username:myName,createdAt:serverTimestamp()});
   }catch(e){alert("Could not send message: "+e.message);}
 };
+
+function loadMyWalletNotice(uid){
+ onSnapshot(collection(db,"walletRequests"),snap=>{
+  let list=[];snap.forEach(d=>{const x=d.data();if(x.userId===uid&&x.userMessage)list.push({...x,time:x.completedAt?.toMillis?x.completedAt.toMillis():0});});
+  list.sort((a,b)=>b.time-a.time);
+  if(!list.length){$("walletNotice").style.display="none";return;}
+  $("walletNotice").style.display="block";
+  $("walletNotice").innerHTML=`<h3 style="color:#e9042e">🔔 Wallet Notification</h3><p class="m"></p><a class="btn" href="wallet.html">Open Wallet</a>`;
+  $("walletNotice").querySelector(".m").textContent=list[0].userMessage;
+ });
+}
+function loadStaffWallet(){
+ onSnapshot(collection(db,"walletRequests"),snap=>{
+  let list=[];snap.forEach(d=>{const x=d.data();if(x.status==="pending")list.push({id:d.id,...x,time:x.createdAt?.toMillis?x.createdAt.toMillis():0});});
+  list.sort((a,b)=>b.time-a.time);
+  $("staffWallet").innerHTML=list.length?"":"No pending wallet request.";
+  list.forEach(x=>{
+   const div=document.createElement("div");div.className="mini";
+   div.innerHTML=`<b>${x.type==="deposit"?"⬇ Deposit":"⬆ Withdrawal"}: ${x.amountBNB} BNB ($${Number(x.amountUSD||0).toFixed(2)})</b><br>User: <b class="u"></b><br>${x.withdrawAddress?`Send to: <b>${x.withdrawAddress}</b><br>`:""}Admin: <b>${x.adminStatus==="yes"?"✅ YES":x.adminStatus==="no"?"❌ NO":x.adminStatus==="asked"?"⏳ Waiting":"Not asked"}</b>${x.adminStatus==="no"?`<br><b>Admin reason:</b> <span class="r"></span>`:""}<br><button class="btn askBtn">Ask Admin First</button><button class="btn approveBtn">Approve</button><button class="btn notifyBtn">Notify User</button>`;
+   div.querySelector(".u").textContent=x.username||"User";
+   if(x.adminStatus==="no")div.querySelector(".r").textContent=x.adminReason||"";
+   div.querySelector(".askBtn").disabled=["asked","yes"].includes(x.adminStatus);
+   div.querySelector(".approveBtn").disabled=x.adminStatus!=="yes";
+   div.querySelector(".notifyBtn").disabled=x.adminStatus!=="no";
+   div.querySelector(".askBtn").onclick=async()=>{await updateDoc(doc(db,"walletRequests",x.id),{adminStatus:"asked",askedBy:myName,adminReason:"",askedAt:serverTimestamp()});await logActivity("Asked Admin about wallet",x.type+" "+x.amountBNB+" BNB for "+x.username);};
+   div.querySelector(".approveBtn").onclick=async()=>{
+    await runTransaction(db,async t=>{
+     const rRef=doc(db,"walletRequests",x.id),r=await t.get(rRef);
+     if(r.data().status!=="pending"||r.data().adminStatus!=="yes")throw new Error("Admin approval required.");
+     if(r.data().type==="deposit"){const uRef=doc(db,"users",r.data().userId),u=await t.get(uRef);t.update(uRef,{balanceUSD:+(Number(u.data().balanceUSD||0)+Number(r.data().amountUSD)).toFixed(2)});}
+     t.update(rRef,{status:"approved",handledBy:myName,completedAt:serverTimestamp(),userMessage:x.type==="deposit"?"Your deposit has been approved and credited to your wallet.":"Your withdrawal has been approved."});
+    });await logActivity("Approved wallet request",x.type+" "+x.amountBNB+" BNB for "+x.username);};
+   div.querySelector(".notifyBtn").onclick=async()=>{
+    await runTransaction(db,async t=>{
+     const rRef=doc(db,"walletRequests",x.id),r=await t.get(rRef);
+     if(r.data().status!=="pending")throw new Error("Already handled.");
+     if(r.data().type==="withdraw"){const uRef=doc(db,"users",r.data().userId),u=await t.get(uRef);t.update(uRef,{balanceUSD:+(Number(u.data().balanceUSD||0)+Number(r.data().amountUSD)).toFixed(2)});}
+     t.update(rRef,{status:"rejected",handledBy:myName,completedAt:serverTimestamp(),userMessage:(x.type==="deposit"?"We have not seen your deposit yet. ":"Your withdrawal was not successful. ")+"Reason: "+(x.adminReason||"Please contact Customer Service.")});
+    });await logActivity("Notified user about wallet",x.type+" for "+x.username);};
+   $("staffWallet").appendChild(div);
+  });
+ });
+}
+
 $("logoutBtn").onclick=async()=>{await signOut(auth);location.href="login.html";};
 </script></body></html>
