@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sell Products - USA Store</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:linear-gradient(180deg,#fff,#fff5f7);color:#071a3a}
+header{background:#fff;padding:16px 5%;display:flex;justify-content:space-between;align-items:center;box-shadow:0 3px 15px #0001}
+.logo{font-size:25px;font-weight:900;color:#e9042e;text-decoration:none}
+.back{color:#e9042e;font-weight:bold;text-decoration:none;background:#fff0f3;padding:9px 15px;border-radius:20px}
+.hero{background:linear-gradient(135deg,#8f0015,#e9042e,#ff4d6d);color:#fff;margin:20px 5% 0;padding:26px;border-radius:24px}
+.hero h1{font-size:32px;font-weight:900}
+main{padding:22px 5% 100px;max-width:900px;margin:auto}
+.box{background:#fff;border:1px solid #ffe0e6;border-radius:22px;padding:24px;margin-bottom:22px;box-shadow:0 12px 30px rgba(0,0,0,.06)}
+.box h2{color:#e9042e;margin-bottom:16px}
+input,textarea,select{width:100%;padding:13px;border:1px solid #ffd0da;border-radius:13px;margin:6px 0 13px;background:#fff}
+.btn{background:linear-gradient(135deg,#ff1744,#c4001d);color:#fff;border:0;padding:13px 24px;border-radius:25px;font-weight:bold;cursor:pointer}
+.card{border:1px solid #ffe0e6;border-radius:16px;padding:16px;margin:13px 0;background:#fffafb;line-height:1.6}
+.card img{width:100%;max-height:210px;object-fit:cover;border-radius:13px;margin-bottom:10px}
+.badge{display:inline-block;background:#071a3a;color:#fff;padding:5px 12px;border-radius:15px;font-weight:900;font-size:12px}
+.chatBox{max-height:250px;overflow-y:auto;background:#fff;border:1px solid #ffe0e6;border-radius:14px;padding:12px;margin:12px 0}
+.msg{max-width:82%;padding:9px 12px;border-radius:14px;margin:7px 0;line-height:1.5}
+.me{background:#e9042e;color:#fff;margin-left:auto}.them{background:#fff0f3;margin-right:auto}
+.bottom{display:none}
+@media(max-width:850px){.hero h1{font-size:25px}
+.bottom{display:flex;position:fixed;bottom:0;left:0;right:0;background:#fff;box-shadow:0 -3px 15px #0002;justify-content:space-around;padding:10px;font-size:11px;text-align:center}
+.bottom a{text-decoration:none;color:#071a3a}.bottom a:nth-child(3){color:#e9042e;font-weight:bold}}
+</style></head><body>
+<header><a class="logo" href="dashboard.html">🇺🇸 USA STORE</a><a class="back" href="dashboard.html">← Dashboard</a></header>
+<div class="hero"><h1>💰 Sell Products</h1><p>Welcome, <b id="username">...</b>. Submit your product and our staff will review it.</p></div>
+
+<main>
+<div class="box"><h2>Sell a Product</h2>
+<input id="pName" placeholder="Product name">
+<input id="pPrice" type="number" step="0.01" placeholder="Selling price in USD">
+<select id="pCategory"><option>Fashion</option><option>Electronics</option><option>Home</option><option>Beauty</option><option>Sports</option><option>Toys</option></select>
+<textarea id="pDesc" rows="3" placeholder="Product description"></textarea>
+<label><b>Product Image</b></label>
+<input id="pImageFile" type="file" accept="image/*">
+<img id="preview" style="width:100%;max-height:220px;object-fit:cover;border-radius:14px;display:none;margin-bottom:12px">
+<button class="btn" id="submitBtn">Submit Sell Request</button>
+</div>
+
+<div class="box"><h2>My Sell Requests</h2><div id="myRequests">Loading...</div></div>
+</main>
+
+<nav class="bottom"><a href="dashboard.html">⌂<br>Home</a><a href="buy.html">🛍️<br>Buy</a>
+<a href="sell.html">💰<br>Sell</a><a href="orders.html">📦<br>Orders</a><a href="profile.html">○<br>Account</a></nav>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,doc,collection,query,where,onSnapshot,addDoc,serverTimestamp}
+from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const firebaseConfig={apiKey:"AIzaSyDWQ7Ffbf1_HbaC14phT-18Assz6MuURaw",authDomain:"usstore-287f9.firebaseapp.com",projectId:"usstore-287f9",storageBucket:"usstore-287f9.firebasestorage.app",messagingSenderId:"1062377938333",appId:"1:1062377938333:web:a07974d3bc38619df02374",measurementId:"G-H3JQ8SWBRF"};
+const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id);
+let currentUser=null,myData={},imageData="";
+
+$("pImageFile").onchange=e=>{
+  const file=e.target.files[0];if(!file)return;
+  const img=new Image();
+  img.onload=()=>{
+    const c=document.createElement("canvas"),s=Math.min(1,800/img.width);
+    c.width=img.width*s;c.height=img.height*s;
+    c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+    imageData=c.toDataURL("image/jpeg",0.72);
+    $("preview").src=imageData;$("preview").style.display="block";
+  };img.src=URL.createObjectURL(file);
+};
+
+onAuthStateChanged(auth,user=>{
+  if(!user){location.href="login.html";return;}
+  currentUser=user;
+  onSnapshot(doc(db,"users",user.uid),snap=>{
+    myData=snap.exists()?snap.data():{};
+    $("username").textContent=myData.username||"User";
+  });
+  const q=query(collection(db,"sellRequests"),where("userId","==",user.uid));
+  onSnapshot(q,snap=>{
+    $("myRequests").innerHTML=snap.empty?"You have not submitted any sell request yet.":"";
+    snap.forEach(d=>showRequest(d.id,d.data()));
+  },e=>$("myRequests").textContent="Error: "+e.message);
+});
+
+$("submitBtn").onclick=async()=>{
+  if(!$("pName").value.trim())return alert("Please enter a product name.");
+  if(Number($("pPrice").value||0)<=0)return alert("Please enter a valid price.");
+  $("submitBtn").disabled=true;$("submitBtn").textContent="Submitting...";
+  try{
+    await addDoc(collection(db,"sellRequests"),{
+      userId:currentUser.uid,username:myData.username||"User",phone:myData.phone||"",
+      productName:$("pName").value.trim(),price:Number($("pPrice").value||0),
+      category:$("pCategory").value,description:$("pDesc").value.trim(),
+      image:imageData,status:"pending",createdAt:serverTimestamp()
+    });
+    alert("Sell request submitted. Our staff will review it.");
+    $("pName").value="";$("pPrice").value="";$("pDesc").value="";
+  }catch(e){alert("Could not submit: "+e.message);}
+  $("submitBtn").disabled=false;$("submitBtn").textContent="Submit Sell Request";
+};
+
+function showRequest(id,s){
+  const div=document.createElement("div");div.className="card";
+  div.innerHTML=`${s.image?`<img src="${s.image}">`:""}<b></b>
+  <span class="badge">${(s.status||"pending").toUpperCase()}</span><br>
+  ${s.category||""} - $${Number(s.price||0).toFixed(2)}<br><span class="desc"></span>
+  <div class="chatBox" id="chat-${id}"></div>
+  <textarea id="input-${id}" rows="2" placeholder="Message staff about this product..."></textarea>
+  <button class="btn">Send Message</button>`;
+  div.querySelector("b").textContent=s.productName||"Product";
+  div.querySelector(".desc").textContent=s.description||"";
+  $("myRequests").appendChild(div);
+
+  onSnapshot(collection(db,"sellRequests",id,"messages"),snap=>{
+    let msgs=[];snap.forEach(d=>{const m=d.data();msgs.push({...m,time:m.createdAt?.toMillis?m.createdAt.toMillis():0});});
+    msgs.sort((a,b)=>a.time-b.time);
+    const box=$("chat-"+id);if(!box)return;
+    box.innerHTML=msgs.length?"":"No messages yet. Staff messages will appear here.";
+    msgs.forEach(m=>{
+      const el=document.createElement("div");
+      el.className="msg "+(m.sender==="seller"?"me":"them");
+      el.textContent=(m.sender==="seller"?"You: ":"Staff: ")+(m.text||"");
+      box.appendChild(el);
+    });box.scrollTop=box.scrollHeight;
+  });
+
+  div.querySelector(".btn").onclick=async()=>{
+    const text=$("input-"+id).value.trim();if(!text)return;$("input-"+id).value="";
+    await addDoc(collection(db,"sellRequests",id,"messages"),{
+      text,sender:"seller",username:myData.username||"User",createdAt:serverTimestamp()
+    });
+  };
+}
+</script></body></html>
